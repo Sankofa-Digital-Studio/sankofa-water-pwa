@@ -1,81 +1,44 @@
 import Link from 'next/link';
-import { ArrowDown, ArrowRight, Droplets, MapPin, ClipboardCheck, ChartNoAxesCombined } from 'lucide-react';
-import { PilotSimulatorCard } from '@/components/pilot/pilot-simulator-card';
+import { ArrowRight, Droplets } from 'lucide-react';
 
-export const metadata = {
-  title: 'Municipal Water Loss Pilot',
-  description: 'Walk through a simulated water network incident and evaluate a supervised municipal pilot in Matjhabeng.',
-};
-
-import { WorkflowCards } from '@/components/ui/workflow-cards';
-
-const workflow = [
-  { title: 'Triage a pressure event', body: 'Review a simulated pressure anomaly on the network map and decide whether it warrants a crew visit.', href: '/map', action: 'Open demo map', icon: MapPin },
-  { title: 'Record the field outcome', body: 'A technician records arrival, work performed and closeout evidence for supervisor review.', href: '/critic#field-demo', action: 'Try the field evidence demo', icon: ClipboardCheck },
-  { title: 'Review the business case', body: 'Vary the assumptions behind the savings model and identify which inputs the pilot needs to measure.', href: '/dashboard', action: 'Explore the financial model', icon: ChartNoAxesCombined },
-];
+export const metadata = {title:'Find water leaks sooner | Sankofa Water',description:'Understand how a proposed water monitoring pilot could help Matjhabeng find leaks and check repairs.'};
 
 export default function PilotHome() {
-  return (
-    <div className="space-y-12 pb-12 sm:space-y-16">
-      <section className="relative isolate grid gap-10 overflow-hidden rounded-3xl border border-cyan-900/70 bg-gradient-to-br from-[#102b35] via-[#0b171e] to-slate-950 px-6 py-10 sm:px-12 sm:py-16 lg:grid-cols-[1.35fr_1fr]">
-        <div>
-          <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-cyan-800 bg-cyan-950 px-3 py-1.5 text-xs font-semibold text-cyan-200">
-            <Droplets size={15} aria-hidden="true" /> Matjhabeng pilot proposal
-          </p>
-          <h1 className="max-w-xl text-4xl font-extrabold tracking-tight text-white sm:text-6xl">From pressure alert to verified repair.</h1>
-          <p className="mt-5 max-w-lg text-base leading-relaxed text-slate-300 sm:text-lg">
-            Sankofa Water gives municipal teams one workflow to investigate suspected water losses, record field evidence and review response performance.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a href="#pilot-simulator" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-cyan-300 px-5 font-bold text-slate-950 hover:bg-cyan-200">Run the pilot demo <ArrowDown size={17} aria-hidden="true" /></a>
-            <a href="#pilot-scope" className="inline-flex min-h-12 items-center rounded-xl border border-slate-600 px-5 font-semibold text-white hover:bg-slate-800">Review pilot scope</a>
-            <Link href="/critic" className="inline-flex min-h-12 items-center rounded-xl border border-cyan-600 px-5 font-semibold text-cyan-200 hover:bg-slate-800">Independent evaluation</Link>
-          </div>
-        </div>
-        <div className="self-center rounded-2xl border border-cyan-800/60 bg-slate-950/70 p-5 sm:p-7">
-          <h2 className="text-lg font-bold text-white">What the pilot must prove</h2>
-          <dl className="mt-2 divide-y divide-slate-800">
-            <div className="py-4"><dt className="font-semibold text-cyan-200">Alerts operators can act on</dt><dd className="mt-1 text-sm text-slate-300">Measure actionable alerts and false alarms against supervisor review.</dd></div>
-            <div className="py-4"><dt className="font-semibold text-cyan-200">Repairs supervisors can verify</dt><dd className="mt-1 text-sm text-slate-300">Measure response times and the share of closeouts with accepted evidence.</dd></div>
-            <div className="pt-4"><dt className="font-semibold text-cyan-200">Economics grounded in field data</dt><dd className="mt-1 text-sm text-slate-300">Record installation and support costs, then compare outcomes with the baseline.</dd></div>
-          </dl>
-        </div>
-      </section>
-
-      <section aria-labelledby="workflow-title">
-        <h2 id="workflow-title" className="mb-5 text-2xl font-bold text-white">Walk through an incident</h2>
-        <WorkflowCards steps={workflow.map(({ title, body, href, action, icon }) => ({
-          title,
-          description: body,
-          icon,
-          action: (
-            <Link href={href} className="inline-flex min-h-11 items-center gap-2 font-semibold text-cyan-200 hover:underline">
-              {action}<ArrowRight size={16} aria-hidden="true" />
-            </Link>
-          ),
-        }))} />
-      </section>
-
-      <section id="pilot-simulator" aria-labelledby="demo-title" className="space-y-4 scroll-mt-32">
-        <div>
-          <h2 id="demo-title" className="text-2xl font-bold text-white">Supervised pilot demo</h2>
-          <p className="mt-2 text-slate-300">This walkthrough uses simulated incidents and modelled savings.</p>
-        </div>
-        <PilotSimulatorCard />
-      </section>
-
-      <section id="pilot-scope" aria-labelledby="scope-title" className="scroll-mt-32 rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-9">
-        <h2 id="scope-title" className="text-2xl font-bold text-white">Proposed first deployment</h2>
-        <p className="mt-3 max-w-3xl leading-relaxed text-slate-300">Start with one agreed network segment, a municipal control-room lead, and a field supervisor. Agree on the baseline period, measurement method and success thresholds before installation. Keep dispatch decisions with the municipal team.</p>
-        <p className="mt-3 max-w-3xl leading-relaxed text-slate-300">Hardware commissioning, municipal approval and on-device workflow validation are pending. Use measured detection quality, repair evidence and full delivery costs to decide whether to expand.</p>
-        <p className="mt-3 max-w-3xl leading-relaxed text-slate-300">Compare the pilot with the existing dispatch workflow on the same network segment. Record whether crews respond sooner, whether supervisors can accept more closeouts on first review, and how much staff time each case consumes.</p>
-        <div className="mt-4 flex flex-wrap gap-x-6">
-          <Link href="/architecture" className="inline-flex min-h-11 items-center gap-2 font-semibold text-cyan-200 hover:underline">Review technical design <ArrowRight size={16} aria-hidden="true" /></Link>
-          <Link href="/pilot-evidence" className="inline-flex min-h-11 items-center gap-2 font-semibold text-cyan-200 hover:underline">Open pilot evidence worksheet <ArrowRight size={16} aria-hidden="true" /></Link>
-        </div>
-      </section>
-    </div>
-  );
+  return <div className="mx-auto max-w-5xl space-y-14 pb-8">
+    <section className="grid items-center gap-8 lg:grid-cols-[1.2fr_1fr]">
+      <div>
+        <p className="mb-4 flex items-center gap-2 text-sm font-semibold text-cyan-300"><Droplets size={18} aria-hidden="true"/> A proposed solution for Matjhabeng</p>
+        <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-6xl">Find water leaks sooner. Check that repairs are done.</h1>
+        <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-300">When an underground pipe bursts, water can be lost for hours before anyone finds the problem. Sankofa Water proposes small sensors and a simple repair tracking system to help municipal teams respond sooner.</p>
+        <Link href="/try" className="mt-7 inline-flex min-h-12 items-center gap-3 rounded-xl bg-cyan-300 px-6 py-3 text-base font-bold text-slate-950 hover:bg-cyan-200 hover:text-slate-950">Try a burst pipe example <ArrowRight size={20} aria-hidden="true"/></Link>
+        <p className="mt-3 text-sm text-slate-400">About 3 minutes · No account needed</p>
+      </div>
+      <figure className="overflow-hidden rounded-3xl border border-slate-800 bg-slate-900 p-5 sm:p-7">
+        <svg viewBox="0 0 360 220" role="img" aria-label="Water travels through an underground pipe towards homes. A crack leaks water into the ground before it reaches a home." className="w-full">
+          <rect width="360" height="220" rx="16" fill="#0b2030"/>
+          <path d="M0 88 H360 V220 H0Z" fill="#172a38"/>
+          <path d="M18 88 H342" stroke="#64748b" strokeWidth="2"/>
+          <path d="M48 88 V47 H100 V88 M40 49 L74 20 108 49" fill="#183a4a" stroke="#7dd3fc" strokeWidth="3"/>
+          <path d="M255 88 V46 H312 V88 M245 48 L284 19 322 48" fill="#183a4a" stroke="#7dd3fc" strokeWidth="3"/>
+          <path d="M74 88 V132 H284 V88" fill="none" stroke="#475569" strokeWidth="24" strokeLinejoin="round"/>
+          <path d="M74 88 V132 H284 V88" fill="none" stroke="#38bdf8" strokeWidth="10" strokeLinejoin="round"/>
+          <path d="M174 124 L166 134 180 140 171 151" fill="none" stroke="#fbbf24" strokeWidth="4"/>
+          <path d="M174 153 C157 173 157 186 174 188 C191 186 191 173 174 153Z" fill="#38bdf8"/>
+          <path d="M190 167 L226 185" stroke="#fbbf24" strokeWidth="2"/>
+          <text x="230" y="192" fill="#fde68a" fontSize="13">Hidden leak</text>
+          <text x="18" y="207" fill="#cbd5e1" fontSize="12">Underground water pipe</text>
+        </svg>
+        <figcaption className="mt-4 text-sm leading-relaxed text-slate-300">A leak is not always visible from the road. Pressure changes can provide an early warning, but a crew still needs to investigate.</figcaption>
+      </figure>
+    </section>
+    <section aria-labelledby="why-title" className="border-t border-slate-800 pt-8">
+      <h2 id="why-title" className="text-2xl font-bold text-white sm:text-3xl">Why this matters</h2>
+      <dl className="mt-6 grid gap-6 sm:grid-cols-3">
+        <div><dt className="font-bold text-cyan-200">Residents</dt><dd className="mt-2 leading-relaxed text-slate-300">Less time waiting for a burst pipe to be found and repaired.</dd></div>
+        <div><dt className="font-bold text-cyan-200">Municipal teams</dt><dd className="mt-2 leading-relaxed text-slate-300">A clearer place to investigate and a record of the work done.</dd></div>
+        <div><dt className="font-bold text-cyan-200">Council</dt><dd className="mt-2 leading-relaxed text-slate-300">Evidence to judge whether the cost of the system is worth the benefit.</dd></div>
+      </dl>
+      <p className="mt-6 text-sm leading-relaxed text-slate-400">These are intended benefits, not achieved results. A supervised pilot must measure them before any expansion.</p>
+    </section>
+  </div>;
 }
-

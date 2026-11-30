@@ -19,8 +19,6 @@ import {
   Zap,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { PilotSimulatorCard } from '@/components/pilot/pilot-simulator-card';
-import { TransientBurstWalkthrough } from '@/components/pilot/transient-burst-walkthrough';
 
 export const metadata = {
   title: 'Architecture Wiki & Hardware Specification | Sankofa Water',
@@ -133,86 +131,11 @@ const HARDWARE_BOM = [
 export default function ArchitectureWikiPage() {
   return (
     <div className="space-y-12 pb-16">
-      <p className="rounded-xl border border-cyan-900 bg-cyan-950/40 p-4 text-sm text-cyan-100">Proposed architecture and example costs. Hardware, compliance and operating performance require field validation.</p>
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-b from-slate-900 via-slate-900/90 to-slate-950 border border-slate-800 p-8 sm:p-12 shadow-2xl">
-        <div className="absolute top-0 right-0 -mt-12 -mr-12 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 -mb-12 -ml-12 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="relative max-w-4xl space-y-6">
-          {/* Phase Badges */}
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm">
-              Tier 1A model: R 150,000 pilot
-            </span>
-            <span className="px-3 py-1 rounded-full text-xs font-mono text-slate-300 bg-slate-800/80 border border-slate-700">
-              Tier 1B: R 1.25M Lean DMA (35 Nodes)
-            </span>
-            <span className="px-3 py-1 rounded-full text-xs font-mono text-slate-300 bg-slate-800/80 border border-slate-700">
-              Tier 2: R 5.85M Full 36-Ward Citywide
-            </span>
-          </div>
-
-          <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight">
-            Sankofa Digital Matjhabeng Water PWA
-          </h1>
-
-          <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-3xl font-light">
-            An open, low-power IoT and spatial intelligence architecture designed to halt catastrophic
-            water loss in Matjhabeng Local Municipality. Combines sub-GHz edge acoustic wavefront detection,
-            PostGIS spatial burst correlation, POPIA-compliant civic notification, and anti-ghost-work field proof.
-          </p>
-
-          {/* CTA Buttons */}
-          <div className="flex flex-wrap items-center gap-4 pt-2">
-            <Link
-              href="/map"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/20 transition-all hover:gap-3"
-            >
-              <MapPin size={18} />
-              <span>Launch GIS Command Center</span>
-              <ArrowRight size={16} />
-            </Link>
-
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm border border-slate-700 transition-colors"
-            >
-              <TrendingUp size={18} className="text-cyan-400" />
-              <span>Explore NRW Financial ROI</span>
-            </Link>
-
-            <Link
-              href="/dossiers"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 font-semibold text-sm border border-slate-800 transition-colors"
-            >
-              <FileCheck2 size={18} className="text-purple-400" />
-              <span>Review Stakeholder Dossiers</span>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Proverbs Scripture Banner */}
-      <section className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-6 text-center shadow-lg">
-        <div className="max-w-3xl mx-auto space-y-2">
-          <p className="text-amber-300 font-serif text-lg sm:text-xl italic">
-            &ldquo;Be diligent to know the state of your flocks, and look well to your herds; for riches do not endure forever, nor a crown to all generations.&rdquo;
-          </p>
-          <p className="text-amber-400/80 font-mono text-xs uppercase tracking-widest">
-            Proverbs 27:23-24 � Principle of Continuous Asset Stewardship
-          </p>
-        </div>
-      </section>
-
-      {/* Live Supervised Pilot Simulator (Hourglass Methodology) */}
-      <section id="pilot-simulator" className="space-y-4 scroll-mt-24">
-        <PilotSimulatorCard />
-      </section>
-
-      {/* Hydraulic Transient Suppression & Pipeline Loss Recovery Walkthrough */}
-      <section id="transient-recovery-walkthrough" className="space-y-4 scroll-mt-24">
-        <TransientBurstWalkthrough />
-      </section>
+      <header className="space-y-4">
+        <p className="text-sm font-semibold text-cyan-300">Technical reference · Proposed design</p>
+        <h1 className="text-3xl font-bold text-white sm:text-4xl">How the technology would work</h1>
+        <p className="max-w-3xl text-base leading-relaxed text-slate-300">This reference explains the proposed sensors, data processing and repair records. Hardware performance, compliance and costs require independent validation. For a plain-language walkthrough, <Link href="/try" className="text-cyan-200 underline">try the example</Link>.</p>
+      </header>
 
       {/* 4-Layer Architecture Cards */}
       <section className="space-y-6">
@@ -423,30 +346,7 @@ export default function ArchitectureWikiPage() {
         </div>
       </section>
 
-      {/* Bottom Navigation CTA */}
-      <section className="bg-slate-900/60 border border-slate-800 rounded-3xl p-8 text-center space-y-4">
-        <h3 className="text-xl font-bold text-white">
-          Experience the Interactive Municipal Simulator
-        </h3>
-        <p className="text-sm text-slate-300 max-w-xl mx-auto font-light">
-          Trigger real-time 11.8 bar water hammer shockwaves, test irrigation correlation filters,
-          and simulate field crew GPS stage advancements.
-        </p>
-        <div className="flex flex-wrap justify-center gap-3 pt-2">
-          <Link
-            href="/map"
-            className="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition-colors"
-          >
-            Open GIS Command Center
-          </Link>
-          <Link
-            href="/field"
-            className="px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm transition-colors"
-          >
-            Technician Field PWA
-          </Link>
-        </div>
-      </section>
+      <Link href="/explore" className="inline-flex min-h-11 items-center text-cyan-200 underline">Back to more details</Link>
     </div>
   );
 }

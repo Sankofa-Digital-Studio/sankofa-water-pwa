@@ -1,0 +1,4 @@
+# Public experience: first-time visitor
+The public journey has one purpose per route: / explains the problem; /try demonstrates an example; /dashboard explains estimated costs and savings; /explore provides optional references; /critic collects feedback. No user account is required for the core journey. The engineering architecture and evidence worksheet remain accessible through More details. Staff sign in is separate.
+The public example must never send real messages, write municipal records, or imply approval. All financial values and service figures are illustrative; validate them before a field pilot.
+Acceptance: a new visitor aged 16 or an adult without technical experience can explain the problem, finish the demo, distinguish estimates from actual results, find the evidence worksheet, and export feedback without assistance. Test desktop, Android and iOS; observe actual users rather than assigning a comprehension score in advance.

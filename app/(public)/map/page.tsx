@@ -128,7 +128,7 @@ export default function GisCommandCenterPage() {
     setWhatsappLogs((prev) => [newLog, ...prev.slice(0, 9)]);
   };
 
-  // Scenario 2: Test 1-Node Irrigation (Filtered False Alarm)
+  // Scenario 2: Test 1-Node Irrigation (garden watering) (Filtered False Alarm)
   const handleSimulateIrrigation = () => {
     setActiveScenario('irrigation');
     setSelectedNodeId('104');
@@ -164,7 +164,7 @@ export default function GisCommandCenterPage() {
     setWhatsappLogs((prev) => [newLog, ...prev.slice(0, 9)]);
   };
 
-  // Scenario 3: Correlated 3-Node Burst
+  // Scenario 3: Correlated 3-Node Burst (possible broken pipe)
   const handleSimulateBurst = () => {
     setActiveScenario('burst');
     setSelectedNodeId('102');
@@ -240,10 +240,10 @@ export default function GisCommandCenterPage() {
             </span>
           </div>
           <h1 className="text-xl sm:text-2xl font-black text-white">
-            Matjhabeng Reticulation Spatial Simulator
+            Try different water pressure warnings
           </h1>
           <p className="text-xs text-slate-400 font-light">
-            Interactive acoustic wavefront TDOA, CAD reticulation overlay, and Meta WhatsApp civic debounce engine.
+            This example map shows how sensors might flag a possible burst or distinguish a local water draw. Choose a scenario to see what changes. No actual alerts are sent.
           </p>
         </div>
 
@@ -256,7 +256,7 @@ export default function GisCommandCenterPage() {
             className="text-xs font-bold font-mono"
           >
             <Zap size={14} className="text-amber-400 mr-1" />
-            Simulate 11.8 Bar
+            Simulate 11.8 Bar (pressure spike)
           </Button>
 
           <Button

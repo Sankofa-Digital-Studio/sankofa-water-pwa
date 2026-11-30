@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import React, { useState, useMemo } from 'react';
 import {
   TrendingUp,
@@ -85,6 +86,7 @@ export default function FinancialDashboardPage() {
 
   return (
     <div className="space-y-8 pb-16">
+      <p className="text-base leading-relaxed text-slate-300">Water that leaks before it reaches customers costs the municipality money. Finding leaks sooner may reduce that loss. The calculator uses an example water tariff; it does not include every operating cost or prove cash savings.</p>
       {/* Page Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
         <div className="space-y-1">
@@ -97,17 +99,17 @@ export default function FinancialDashboardPage() {
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-white">
-            Non-Revenue Water Financial ROI Dashboard
+            What could the system cost and save?
           </h1>
           <p className="text-xs sm:text-sm text-slate-300 font-light">
-            Dynamic capital amortization, non-revenue water recovery calculations, and civil repair expenditure mitigation.
+            Try changing the number of leaks, how much water escapes and how quickly repairs happen. All amounts below are estimates from assumptions, not measured savings.
           </p>
         </div>
 
         <div className="flex items-center gap-3 self-start md:self-center">
           <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-right">
             <span className="text-[10px] text-slate-400 block uppercase font-mono">
-              Active Tier Capex
+              Example installation cost
             </span>
             <span className="font-mono text-base font-black text-amber-400">
               {formatZar(capexAmount)}
@@ -135,7 +137,7 @@ export default function FinancialDashboardPage() {
           <div className="bg-slate-900/60 border border-slate-800/80 rounded-xl p-4 text-xs text-slate-400 space-y-2">
             <div className="flex items-center gap-1.5 font-semibold text-slate-300">
               <Info size={14} className="text-amber-500" />
-              <span>Hydraulic Volume Calculation</span>
+              <span>How the water estimate is calculated</span>
             </div>
             <p className="font-mono text-[11px] text-slate-400 leading-relaxed bg-slate-950 p-2 rounded border border-slate-800">
               kL = {sliderValues.bursts} bursts � {sliderValues.flowRate} kL/hr � {sliderValues.hoursSaved} hrs
@@ -150,16 +152,16 @@ export default function FinancialDashboardPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {/* Card 1: kL Saved */}
             <StatCard
-              label="Monthly Water Saved"
+              label="Estimated monthly water avoided"
               value={klSaved.toLocaleString()}
               unit="kL / mo"
               trend="up"
-              trendLabel="+100% acoustic containment"
+              trendLabel="Based on entered assumptions"
             />
 
             {/* Card 2: ZAR Recovered */}
             <StatCard
-              label="Monthly ZAR Recovered"
+              label="Estimated monthly water value"
               value={formatZar(zarRecovered)}
               trend="up"
               trendLabel="Tariff R17.01/kL"
@@ -167,7 +169,7 @@ export default function FinancialDashboardPage() {
 
             {/* Card 3: ROI Multiple */}
             <StatCard
-              label="Capex Amortization Multiple"
+              label="Monthly water value / installation cost"
               value={`${roiMultiple}�`}
               trend="up"
               trendLabel={`Payback: ${paybackMonths} mo`}
@@ -175,7 +177,7 @@ export default function FinancialDashboardPage() {
 
             {/* Card 4: Net Monthly Surplus */}
             <StatCard
-              label="Monthly Net Surplus"
+              label="Monthly water value less installation cost"
               value={formatZar(netSurplus)}
               trend="up"
               trendLabel="Post-Capex recovery"
@@ -183,7 +185,7 @@ export default function FinancialDashboardPage() {
 
             {/* Card 5: Annualized Saving */}
             <StatCard
-              label="Annualized Cost Avoidance"
+              label="Annualised water value"
               value={formatZar(annualizedSaving)}
               trend="up"
               trendLabel="12-Month run-rate"
@@ -191,11 +193,11 @@ export default function FinancialDashboardPage() {
 
             {/* Card 6: Projected NRW % */}
             <StatCard
-              label="Projected Municipal NRW"
+              label="Illustrative water loss target"
               value={`${projectedNrwPercent}%`}
               unit="down from 64.2%"
               trend="down"
-              trendLabel="-24.5% target ceiling"
+              trendLabel="Not a measured outcome"
             />
           </div>
 
@@ -309,6 +311,7 @@ export default function FinancialDashboardPage() {
           </div>
         )}
       </section>
+      <div className="border-t border-slate-700 pt-6 flex flex-wrap items-center gap-4"><Link href="/explore" className="min-h-12 inline-flex items-center text-cyan-200 underline">Explore supporting details</Link><Link href="/critic" className="min-h-12 inline-flex items-center rounded-xl bg-cyan-300 px-5 font-bold text-slate-950 hover:text-slate-950">Give feedback</Link></div>
     </div>
   );
 }

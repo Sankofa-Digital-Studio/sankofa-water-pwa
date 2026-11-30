@@ -1,0 +1,9 @@
+import Link from 'next/link';
+export const metadata={title:'More details | Sankofa Water'};
+const details=[
+ {href:'/map',title:'See the example network',description:'Try different pressure changes and see how the proposed system flags a possible burst.',audience:'For anyone curious about the sensors'},
+ {href:'/pilot-evidence',title:'Open pilot evidence worksheet',description:'Record the measurements and checks needed to judge a real trial.',audience:'For council and project teams'},
+ {href:'/sla',title:'See an example service report',description:'Compare fictional service targets and reported results. No actual municipal performance is shown.',audience:'For residents and council'},
+ {href:'/architecture',title:'Review the technical design',description:'Explore the proposed hardware, communications and software design, including assumptions that need testing.',audience:'For engineers and technical reviewers'},
+];
+export default function ExplorePage(){return <div className="mx-auto max-w-4xl space-y-8"><header><h1 className="text-3xl font-extrabold text-white sm:text-4xl">Explore the details you need</h1><p className="mt-3 text-lg text-slate-300">You do not need to read everything to understand the product. Choose what you want to investigate.</p></header><div className="divide-y divide-slate-700 border-y border-slate-700">{details.map(d=><article key={d.href} className="py-6"><p className="text-sm text-slate-400">{d.audience}</p><h2 className="mt-1 text-xl font-bold"><Link href={d.href} className="inline-flex min-h-11 items-center text-cyan-200 underline underline-offset-4">{d.title}</Link></h2><p className="leading-relaxed text-slate-300">{d.description}</p></article>)}</div><Link href="/critic" className="inline-flex min-h-12 items-center rounded-xl bg-cyan-300 px-5 font-bold text-slate-950 hover:text-slate-950">Give feedback</Link></div>;}
