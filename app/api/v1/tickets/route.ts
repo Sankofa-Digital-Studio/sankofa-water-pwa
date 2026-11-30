@@ -28,6 +28,8 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const wardParam = searchParams.get('ward');
     const statusParam = searchParams.get('status');
+    const allowedStatuses = ['OPEN', 'STAGE_1_EXCAVATED', 'STAGE_2_REPAIRED', 'AUTHORIZED_FOR_PAYMENT', 'CLOSED'];
+    if (statusParam && !allowedStatuses.includes(statusParam)) return NextResponse.json({ error: 'Invalid ticket status' }, { status: 400 });
 
     let query = supabase
       .from('repair_tickets')
@@ -45,7 +47,7 @@ export async function GET(req: NextRequest) {
     }
 
     if (statusParam) {
-      query = query.eq('status', statusParam);
+      query = query.eq('status', statusParam as TicketStatus);
     }
 
     const { data, error } = await query;

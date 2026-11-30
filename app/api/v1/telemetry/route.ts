@@ -10,6 +10,8 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const wardParam = searchParams.get('ward');
     const statusParam = searchParams.get('status');
+    const allowedStatuses = ['NOMINAL', 'HAMMER_SURGE', 'DEPRESSURIZED', 'LOCAL_DRAW_FILTERED'];
+    if (statusParam && !allowedStatuses.includes(statusParam)) return NextResponse.json({ error: 'Invalid node status' }, { status: 400 });
 
     let nodes: TelemetryNode[] = [];
 
@@ -50,7 +52,7 @@ export async function GET(req: NextRequest) {
       }
 
       if (statusParam) {
-        query = query.eq('status', statusParam);
+        query = query.eq('status', statusParam as NodeStatus);
       }
 
       const { data, error } = await query;

@@ -21,7 +21,7 @@ import {
 import { Button } from '@/components/ui/button';
 
 export const metadata = {
-  title: 'Architecture Wiki & Hardware Specification | Sankofa Water',
+  title: 'Technical design | Sankofa Water',
   description:
     'Sankofa Digital Matjhabeng Water PWA: 4-Layer Edge-to-Civic Architecture, KiCad DRC Hardware BOM, and NRW Telemetry System.',
 };
@@ -64,7 +64,7 @@ const ARCH_LAYERS = [
     icon: Smartphone,
     color: 'from-emerald-500/20 to-emerald-500/5 text-emerald-400 border-emerald-500/30',
     description:
-      'POPIA Section 69 compliant WhatsApp alerts and tamper-proof GPS-geofenced contractor verification.',
+      'Proposed consent-based notifications and location checks; privacy, security and evidence integrity require validation.',
     highlights: [
       'Automated Meta WhatsApp Cloud API alert dispatch to registered Ward 31 residents',
       'Offline-capable technician PWA with IndexedDB write queuing and automatic background sync',
@@ -81,10 +81,10 @@ const ARCH_LAYERS = [
     description:
       'Proposed non-revenue water recovery accounting, municipal SDBIP KPI tracking, and signed LOI archives.',
     highlights: [
-      'Illustrative recovery model uses R 17.01/kL and assumes 18 prevented bursts',
+      'Financial assumptions are available in Costs & savings.',
       'Municipal SDBIP audit discrepancy flag highlighting gaps between claimed vs verified repairs',
       '5 Formal stakeholder dossiers with digital cryptographic signature block and SHA-256 audit trail',
-      'Clear progression roadmap: MVP-0 (R 150,000 / 40% margin)  Lean DMA (R 1.25M)  Full Municipal (R 5.85M)',
+      'Expand only after the initial pilot meets agreed acceptance criteria.',
     ],
   },
 ];
