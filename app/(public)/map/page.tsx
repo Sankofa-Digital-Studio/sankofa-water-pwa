@@ -207,7 +207,7 @@ export default function GisCommandCenterPage() {
       ward_id: 31,
       alert_type: 'META_WA_DISPATCHED',
       message_text:
-        'EMERGENCY RUPTURE DETECTED: 3-Node spatial correlation verified major main break near Koppie Alleen. Field crew dispatched via Anti-Ghost-Work PWA.',
+        'EXAMPLE: Three sensors indicate a possible pipe break near Koppie Alleen. A real operator would need to check the alert and arrange a crew visit.',
       dispatched_at: new Date().toISOString(),
       recipients_count: 512,
       whatsapp_message_id: `wam_burst_${Math.floor(100000 + Math.random() * 900000)}_za`,
@@ -234,7 +234,7 @@ export default function GisCommandCenterPage() {
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
+            <span className="w-2.5 h-2.5 rounded-full bg-cyan-400" />
             <span className="font-mono text-xs uppercase font-bold text-amber-400 tracking-wider">
               Network incident simulator
             </span>

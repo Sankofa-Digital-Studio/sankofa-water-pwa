@@ -57,7 +57,7 @@ export const mockQueryBuilder = {
       error: currentState.error,
     })
   ),
-  then: jest.fn().mockImplementation((resolve: (value: {data: unknown; error: unknown; count: number | null}) => unknown) =>
+  then: jest.fn((resolve: (value: {data: unknown; error: unknown; count: number | null}) => unknown) =>
     resolve({
       data: currentState.data,
       error: currentState.error,
@@ -83,7 +83,7 @@ export const mockAuth = {
   signOut: jest.fn(async () => ({ error: null })),
 };
 
-export const mockRpc = jest.fn().mockImplementation((fnName: string, args?: any) => {
+export const mockRpc = jest.fn((fnName: string, args?: unknown) => {
   const customData = currentState.rpcData[fnName];
   const customError = currentState.rpcError[fnName];
 

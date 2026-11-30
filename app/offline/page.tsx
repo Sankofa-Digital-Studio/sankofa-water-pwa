@@ -12,16 +12,15 @@ export default function OfflinePage() {
         </div>
 
         <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-amber-400">
-          Field Offline Mode
+          Offline
         </span>
 
         <h1 className="mt-4 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-          Connection Unavailable
+          You are not connected to the internet
         </h1>
 
         <p className="mt-3 text-sm leading-relaxed text-slate-400">
-          You are currently operating without network connectivity. Local data and queued
-          telemetry logs remain safely stored on this device.
+          Reconnect to continue the demonstration. This screen does not confirm that any repair evidence has been saved or uploaded.
         </p>
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
@@ -34,11 +33,11 @@ export default function OfflinePage() {
           </button>
 
           <Link
-            href="/dashboard"
+            href="/"
             className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-800 bg-slate-900 px-5 py-3 text-sm font-semibold text-slate-300 transition hover:bg-slate-800 hover:text-white"
           >
             <ArrowLeft className="h-4 w-4" />
-            Return to Dashboard
+            Return to Start
           </Link>
         </div>
       </div>

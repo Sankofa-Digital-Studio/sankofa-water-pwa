@@ -70,7 +70,7 @@ export default function SlaPortalPage() {
 
   const handleAuditClick = (kpiCode: string) => {
     setAuditNotice(
-      `Example discrepancy selected for ${kpiCode}: Requesting cross-examination of municipal SCADA logs against citizen IoT telemetry under Section 32 of PAIA.`
+      `Example discrepancy selected for ${kpiCode}. In a real trial, a reviewer would compare the underlying records. No audit request has been sent.`
     );
   };
 
