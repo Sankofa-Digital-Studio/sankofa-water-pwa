@@ -36,7 +36,8 @@ test.describe('GIS Command Center Simulation (gis-simulation.spec.ts)', () => {
     await page.click('button:has-text("Simulate 11.8 Bar")');
 
     const wardLock = page.locator('[data-testid="ward-lock-31"]');
-    await expect(wardLock).toBeVisible();
+    await expect(wardLock).toContainText('Alert Cooldown Lock');
+    await expect(wardLock).toHaveAttribute('data-expires-at', /^\d+$/);
 
     // Verify wardLock stores numeric expiresAt timestamp, not a string (Fix for critic loop bug)
     const lockExpiresAt = await page.evaluate(() => {

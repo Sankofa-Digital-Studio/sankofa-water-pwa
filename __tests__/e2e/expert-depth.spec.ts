@@ -21,3 +21,9 @@ test('technical detail is optional in guided example',async({page})=>{
  await page.getByText('How this would work technically',{exact:true}).click();
  await expect(page.getByRole('link',{name:'Explore the network scenarios'})).toBeVisible();
 });
+
+test('finance specialist link opens the advanced panel directly',async({page})=>{
+ await page.goto('/explore');
+ await page.getByRole('link',{name:'CFO investment appraisal'}).click();
+ await expect(page.getByLabel('Avoidable water cost (%)')).toBeVisible();
+});

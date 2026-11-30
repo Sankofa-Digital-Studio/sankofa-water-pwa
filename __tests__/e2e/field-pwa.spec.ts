@@ -6,8 +6,9 @@ test.describe('Field Anti-Ghost-Work PWA (field-pwa.spec.ts)', () => {
 
     // Simulate contractor moving away from excavation site (> 15m)
     const slider = page.locator('[data-testid="gps-distance-slider"]');
-    await slider.fill('20');
-    await slider.dispatchEvent('change');
+    await slider.focus();
+    await slider.press('End');
+    await expect(slider).toHaveValue('50');
 
     // Verify stage advance button is locked/disabled
     const stageButton = page.locator('[data-testid="stage-advance-btn-1"]');
@@ -23,7 +24,6 @@ test.describe('Field Anti-Ghost-Work PWA (field-pwa.spec.ts)', () => {
     // Simulate contractor on-site (within 5m of pipe centerline)
     const slider = page.locator('[data-testid="gps-distance-slider"]');
     await slider.fill('5');
-    await slider.dispatchEvent('change');
 
     // Verify stage advance button is unlocked and functional
     const stageButton = page.locator('[data-testid="stage-advance-btn-1"]');

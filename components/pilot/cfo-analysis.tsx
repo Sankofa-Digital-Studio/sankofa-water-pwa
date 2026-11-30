@@ -1,5 +1,5 @@
 'use client';
-import {useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {calculatePilotCase, type PilotInputs} from '@/lib/utils/pilot-business-case';
 import {getCapexTiers,getPilotMarginAnalysis} from '@/lib/services/financial.service';
 type Basic = Pick<PilotInputs,'events'|'flow'|'hours'|'tariff'|'fee'>;
@@ -17,6 +17,8 @@ const money=(n:number)=>new Intl.NumberFormat('en-ZA',{style:'currency',currency
 const num=(n:number)=>new Intl.NumberFormat('en-ZA',{maximumFractionDigits:1}).format(n);
 const valid=(v:string,f:typeof fields[number])=>v.trim()!==''&&Number.isFinite(Number(v))&&Number(v)>=f.min&&Number(v)<=f.max&&(f.step!==1||Number.isInteger(Number(v)));
 export function CfoAnalysis({basic,validBasic}:{basic:Basic;validBasic:boolean}){
+ const panel=useRef<HTMLDetailsElement>(null);
+ useEffect(()=>{const reveal=()=>{if(window.location.hash==='#cfo-analysis'&&panel.current)panel.current.open=true;};reveal();window.addEventListener('hashchange',reveal);return()=>window.removeEventListener('hashchange',reveal);},[]);
  const [values,setValues]=useState(defaults);
  const [status,setStatus]=useState('');
  const validAll=validBasic&&fields.every(f=>valid(values[f.key],f));
@@ -32,7 +34,7 @@ export function CfoAnalysis({basic,validBasic}:{basic:Basic;validBasic:boolean})
   const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='sankofa-business-case.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);setStatus('Analysis file ready. Nothing was submitted.');
  }
  return <section id="cfo-analysis" aria-labelledby="cfo-title" className="scroll-mt-6 border-t border-slate-700 pt-6">
-  <details className="rounded-2xl border border-slate-700 bg-slate-900 p-5 sm:p-7">
+  <details ref={panel} className="rounded-2xl border border-slate-700 bg-slate-900 p-5 sm:p-7">
    <summary className="min-h-12 cursor-pointer text-lg font-bold text-cyan-200">Detailed financial analysis for CFOs & investors</summary>
    <div className="mt-4 space-y-7">
     <header><h2 id="cfo-title" className="text-2xl font-bold text-white">Municipal investment appraisal</h2><p className="mt-2 leading-relaxed text-slate-300">The water assumptions above feed this model directly. Refine the avoidable costs, time horizon and discount rate. The figures are scenarios, not measured savings, an approved budget or guaranteed returns.</p></header>
