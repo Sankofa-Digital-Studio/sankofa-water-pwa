@@ -27,6 +27,10 @@ On macOS or Linux, use `cp .env.example .env.local` for the copy step. Open [loc
 
 For database-backed flows, use a dedicated development Supabase project with PostGIS. Apply the [migrations](supabase/migrations/) in numeric order, then load [the seed file](supabase/seed.sql) if you need sample data. Set the Supabase URL and keys in `.env.local` using [.env.example](.env.example) as a reference. Configure ChirpStack and WhatsApp credentials only for integration testing. Keep service-role keys and integration secrets server-side.
 
+## Independent evaluation
+
+After a verified preview is available, open `/critic` without an account. Complete the synthetic field evidence exercise, try the map and economics, inspect the pilot evidence worksheet, and export an independent evaluation JSON. Do not enter sensitive data; the evaluation is a demonstration, not a municipal deployment or procurement approval.
+
 ## Verification
 
 | Command | Scope |
@@ -36,7 +40,7 @@ For database-backed flows, use a dedicated development Supabase project with Pos
 | `npm run test:e2e` | Playwright browser flows. Install Chromium with `npx playwright install chromium` first. |
 | `npm run build` | Production bundle and build-time checks |
 
-The initial import has a known Supabase RPC type error that blocks the production build. Jest also needs a TypeScript configuration loader that the current dependency list does not supply. Record any failed or blocked checks when submitting changes.
+Record any failed or blocked checks when submitting changes. The release requires passing TypeScript, ESLint, production build, Jest and public evaluator browser checks. A database preview failure or skipped check is not evidence of database readiness.
 
 ## Documentation and community
 

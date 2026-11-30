@@ -4,7 +4,6 @@ import {
   Activity,
   MapPin,
   TrendingUp,
-  Wrench,
   FileCheck2,
   Cpu,
   Droplets,
@@ -64,11 +63,6 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
                   >
                     <Icon size={14} className="text-amber-500/80" />
                     <span>{item.label}</span>
-                    {("protectedBadge" in item && item.protectedBadge) && (
-                      <span className="text-[9px] bg-slate-800 text-slate-400 px-1 py-0.2 rounded font-mono">
-                        auth
-                      </span>
-                    )}
                   </Link>
                 );
               })}
@@ -87,7 +81,7 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
           </div>
 
           {/* Mobile Navigation Row */}
-          <div className="xl:hidden flex items-center gap-1 overflow-x-auto py-2 border-t border-slate-900 scrollbar-none text-xs">
+          <nav aria-label="Mobile public navigation" className="xl:hidden flex items-center gap-1 overflow-x-auto py-2 border-t border-slate-900 scrollbar-none text-xs">
             {NAV_LINKS.map((item) => (
               <Link
                 key={item.href}
@@ -97,7 +91,7 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
                 {item.label}
               </Link>
             ))}
-          </div>
+          </nav>
         </div>
       </header>
 
