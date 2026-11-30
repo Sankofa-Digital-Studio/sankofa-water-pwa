@@ -5,6 +5,17 @@ const { TextDecoder, TextEncoder } = require('util');
 global.TextDecoder = TextDecoder;
 // @ts-ignore
 global.TextEncoder = TextEncoder;
+// Next's Edge primitives expect the standard text streams, which jsdom omits.
+const { ReadableStream, TransformStream, WritableStream, TextDecoderStream, TextEncoderStream } = require('node:stream/web');
+const { runInThisContext } = require('node:vm');
+Object.assign(globalThis, {
+  ReadableStream,
+  TransformStream,
+  WritableStream,
+  TextDecoderStream,
+  TextEncoderStream,
+  structuredClone: runInThisContext('structuredClone'),
+});
 if (typeof global.setImmediate === 'undefined') {
   // @ts-ignore
   global.setImmediate = (fn: (...args: any[]) => void, ...args: any[]) => setTimeout(fn, 0, ...args);
