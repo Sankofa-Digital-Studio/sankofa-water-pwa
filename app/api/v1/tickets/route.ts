@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient, createAdminClient } from '@/lib/supabase/server';
 import { GEOFENCE_RADIUS_METERS } from '@/lib/constants/config';
+import type { TicketStatus } from '@/types/supabase.types';
 import { AdvanceStageRequest } from '@/types/tickets.types';
 
 export const dynamic = 'force-dynamic';
@@ -57,9 +58,9 @@ export async function GET(req: NextRequest) {
     }
 
     return NextResponse.json({ tickets: data || [], total: (data || []).length }, { status: 200 });
-  } catch (err: any) {
+  } catch (err: unknown) {
     return NextResponse.json(
-      { error: err.message || 'Unexpected server error', code: 'TICKETS_INTERNAL_ERROR' },
+      { error: err instanceof Error ? err.message : 'Unexpected server error', code: 'TICKETS_INTERNAL_ERROR' },
       { status: 500 }
     );
   }
@@ -109,7 +110,7 @@ export async function POST(req: NextRequest) {
     }
 
     const adminSupabase = createAdminClient();
-    const { data, error } = await (adminSupabase.from('repair_tickets') as any)
+    const { data, error } = await adminSupabase.from('repair_tickets')
       .insert({
         ward_id: wardId,
         suburb,
@@ -117,6 +118,7 @@ export async function POST(req: NextRequest) {
         estimated_flow_kl_hr: estimatedFlowKlHr ? parseFloat(estimatedFlowKlHr) : null,
         source: source || 'MANUAL',
         status: 'OPEN',
+        assigned_to: null,
       })
       .select()
       .single();
@@ -129,9 +131,9 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json({ ticket: data }, { status: 201 });
-  } catch (err: any) {
+  } catch (err: unknown) {
     return NextResponse.json(
-      { error: err.message || 'Unexpected server error', code: 'CREATE_TICKET_INTERNAL_ERROR' },
+      { error: err instanceof Error ? err.message : 'Unexpected server error', code: 'CREATE_TICKET_INTERNAL_ERROR' },
       { status: 500 }
     );
   }
@@ -219,7 +221,7 @@ export async function PATCH(req: NextRequest) {
 
     const geoRow = Array.isArray(geofenceResult) ? geofenceResult[0] : geofenceResult;
     const isValid = geoRow?.is_valid === true;
-    const distanceM = geoRow?.distance_m !== undefined ? parseFloat(geoRow.distance_m) : 999.0;
+    const distanceM = geoRow?.distance_m !== undefined ? Number(geoRow.distance_m) : 999.0;
 
     // Fail if outside the 15.0m threshold
     if (!isValid || distanceM > GEOFENCE_RADIUS_METERS) {
@@ -235,7 +237,7 @@ export async function PATCH(req: NextRequest) {
     }
 
     // 3. Record stage completion proof with GPS coordinates & distance
-    const { data: completionData, error: completionErr } = await (adminSupabase.from('ticket_stage_completions') as any)
+    const { data: completionData, error: completionErr } = await adminSupabase.from('ticket_stage_completions')
       .upsert(
         {
           ticket_id: ticketId,
@@ -263,7 +265,7 @@ export async function PATCH(req: NextRequest) {
     }
 
     // 4. Advance ticket status accordingly
-    const nextStatusMap: Record<number, string> = {
+    const nextStatusMap: Record<1 | 2 | 3, TicketStatus> = {
       1: 'STAGE_1_EXCAVATED',
       2: 'STAGE_2_REPAIRED',
       3: 'AUTHORIZED_FOR_PAYMENT',
@@ -299,9 +301,9 @@ export async function PATCH(req: NextRequest) {
       },
       { status: 200 }
     );
-  } catch (err: any) {
+  } catch (err: unknown) {
     return NextResponse.json(
-      { error: err.message || 'Unexpected server error', code: 'ADVANCE_STAGE_INTERNAL_ERROR' },
+      { error: err instanceof Error ? err.message : 'Unexpected server error', code: 'ADVANCE_STAGE_INTERNAL_ERROR' },
       { status: 500 }
     );
   }

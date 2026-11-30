@@ -56,12 +56,12 @@ export async function GET(req: NextRequest) {
       const { data, error } = await query;
 
       if (!error && data && data.length > 0) {
-        nodes = data.map((item: any) => {
+        nodes = data.map((item) => {
           // Extract last 7 readings or defaults for sparkline
           const logs = Array.isArray(item.pressure_logs)
             ? item.pressure_logs
                 .slice(-7)
-                .map((log: any) => Number(log.peak_pressure_bar) || Number(item.current_bar))
+                .map((log) => Number(log.peak_pressure_bar) || Number(item.current_bar))
             : [Number(item.current_bar)];
 
           const sparkline = logs.length > 0 ? logs : [Number(item.current_bar)];
@@ -115,10 +115,10 @@ export async function GET(req: NextRequest) {
       },
       { status: 200 }
     );
-  } catch (err: any) {
+  } catch (err: unknown) {
     return NextResponse.json(
       {
-        error: err.message || 'Internal server error while fetching telemetry',
+        error: err instanceof Error ? err.message : 'Internal server error while fetching telemetry',
         code: 'TELEMETRY_FETCH_ERROR',
       },
       { status: 500 }

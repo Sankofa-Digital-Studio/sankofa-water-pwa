@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
 
     // Persist signature to dossier_signatures using service role Supabase client
     const supabase = createAdminClient();
-    const { data, error } = await (supabase.from('dossier_signatures') as any)
+    const { data, error } = await supabase.from('dossier_signatures')
       .insert({
         dossier_code: dossierCode.trim().toUpperCase(),
         signatory_name: signatoryName.trim(),
@@ -80,10 +80,10 @@ export async function POST(req: NextRequest) {
       },
       { status: 201 }
     );
-  } catch (err: any) {
+  } catch (err: unknown) {
     return NextResponse.json(
       {
-        error: err.message || 'An unexpected error occurred while signing dossier',
+        error: err instanceof Error ? err.message : 'An unexpected error occurred while signing dossier',
         code: 'SIGN_DOSSIER_INTERNAL_ERROR',
       },
       { status: 500 }

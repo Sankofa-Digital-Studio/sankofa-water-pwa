@@ -46,7 +46,7 @@ export type ApplicationStatus =
 // Row types (what SELECT returns)
 // ---------------------------------------------------------------------------
 
-export interface TelemetryNodeRow {
+export type TelemetryNodeRow = {
   id: number
   name: string
   ward_id: number
@@ -70,7 +70,7 @@ export interface TelemetryNodeRow {
   updated_at: string
 }
 
-export interface PressureLogRow {
+export type PressureLogRow = {
   id: number
   node_id: number
   ward_id: number
@@ -83,7 +83,7 @@ export interface PressureLogRow {
   created_at: string
 }
 
-export interface WardAlertLockRow {
+export type WardAlertLockRow = {
   ward_id: number
   last_alert_sent: string
   lock_reason: string | null
@@ -91,7 +91,7 @@ export interface WardAlertLockRow {
   updated_at: string
 }
 
-export interface WhatsappSubscriberRow {
+export type WhatsappSubscriberRow = {
   id: number
   phone_e164: string
   ward_id: number
@@ -100,7 +100,7 @@ export interface WhatsappSubscriberRow {
   created_at: string
 }
 
-export interface AlertDispatchLogRow {
+export type AlertDispatchLogRow = {
   id: number
   ward_id: number
   alert_type: string
@@ -110,7 +110,7 @@ export interface AlertDispatchLogRow {
   recipients_count: number
 }
 
-export interface RepairTicketRow {
+export type RepairTicketRow = {
   id: string // UUID
   source: TicketSource
   ward_id: number
@@ -123,7 +123,7 @@ export interface RepairTicketRow {
   updated_at: string
 }
 
-export interface TicketStageCompletionRow {
+export type TicketStageCompletionRow = {
   id: number
   ticket_id: string // UUID
   stage_num: 1 | 2 | 3
@@ -136,7 +136,7 @@ export interface TicketStageCompletionRow {
   completed_by: string | null // UUID → auth.users.id
 }
 
-export interface DossierSignatureRow {
+export type DossierSignatureRow = {
   id: number
   dossier_code: string
   signatory_name: string
@@ -146,7 +146,7 @@ export interface DossierSignatureRow {
   ip_hash: string
 }
 
-export interface FundingApplicationRow {
+export type FundingApplicationRow = {
   id: number
   applicant_entity: string
   funder: FunderType
@@ -184,7 +184,7 @@ export type WhatsappSubscriberInsert = Omit<WhatsappSubscriberRow, 'id' | 'creat
   created_at?: string
 }
 
-export interface AlertDispatchLogInsert {
+export type AlertDispatchLogInsert = {
   id?: number | undefined
   ward_id: number
   alert_type: string
@@ -248,46 +248,55 @@ export interface Database {
         Row: TelemetryNodeRow
         Insert: TelemetryNodeInsert
         Update: TelemetryNodeUpdate
+        Relationships: []
       }
       pressure_logs: {
         Row: PressureLogRow
         Insert: PressureLogInsert
         Update: Partial<Omit<PressureLogRow, 'id' | 'created_at'>>
+        Relationships: [{ foreignKeyName: 'pressure_logs_node_id_fkey'; columns: ['node_id']; isOneToOne: false; referencedRelation: 'telemetry_nodes'; referencedColumns: ['id'] }]
       }
       ward_alert_locks: {
         Row: WardAlertLockRow
         Insert: WardAlertLockInsert
         Update: WardAlertLockUpdate
+        Relationships: []
       }
       whatsapp_subscribers: {
         Row: WhatsappSubscriberRow
         Insert: WhatsappSubscriberInsert
         Update: Partial<Omit<WhatsappSubscriberRow, 'id' | 'created_at'>>
+        Relationships: []
       }
       alert_dispatch_log: {
         Row: AlertDispatchLogRow
         Insert: AlertDispatchLogInsert
         Update: Partial<AlertDispatchLogRow>
+        Relationships: []
       }
       repair_tickets: {
         Row: RepairTicketRow
         Insert: RepairTicketInsert
         Update: RepairTicketUpdate
+        Relationships: []
       }
       ticket_stage_completions: {
         Row: TicketStageCompletionRow
         Insert: TicketStageCompletionInsert
         Update: Partial<TicketStageCompletionRow>
+        Relationships: [{ foreignKeyName: 'ticket_stage_completions_ticket_id_fkey'; columns: ['ticket_id']; isOneToOne: false; referencedRelation: 'repair_tickets'; referencedColumns: ['id'] }]
       }
       dossier_signatures: {
         Row: DossierSignatureRow
         Insert: DossierSignatureInsert
         Update: Partial<DossierSignatureRow>
+        Relationships: []
       }
       funding_applications: {
         Row: FundingApplicationRow
         Insert: FundingApplicationInsert
         Update: FundingApplicationUpdate
+        Relationships: []
       }
     }
     Views: Record<string, never>
