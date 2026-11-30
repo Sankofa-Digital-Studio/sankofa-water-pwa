@@ -346,6 +346,18 @@ export default function ArchitectureWikiPage() {
         </div>
       </section>
 
+      <section id="engineering-validation" className="scroll-mt-6 space-y-4 border-t border-slate-700 pt-6">
+        <h2 className="text-2xl font-bold text-white">Engineering validation & acceptance</h2>
+        <p className="text-slate-300">The proposed hardware and software specifications above are design assumptions. The following controls define what an engineering reviewer should challenge before live operation.</p>
+        {[
+          {name:'Hydraulic transient risk',body:'Confirm pipe material, class, age, static pressure and engineer-approved transient envelope. Compare high-frequency field traces with a calibrated hydraulic model during planned restart. A sensor snubber protects the measuring element; it does not establish that the main itself is protected.',proof:'Recorded extrema, model error, pump and valve event logs, downstream service recovery and separate return-to-service approval.'},
+          {name:'Acoustic detection and localisation',body:'Validate clock synchronisation, wave speed by pipe material, topology, sensor spacing and sampling fidelity. Test known events and normal water draws; quantify location error and missed and false alerts.',proof:'Ground-truthed incident cohort, error distribution, sensitivity, precision, data completeness and repeatable acceptance thresholds.'},
+          {name:'Edge hardware and communications',body:'Check enclosure and ingress testing, calibration drift, battery duty cycle, power failover, regional radio compliance, gateway coverage, retries and loss of connectivity.',proof:'Bench and field test reports, approved radio configuration, supplier evidence, calibration certificates and measured uptime.'},
+          {name:'Contractor evidence and security',body:'Test GPS uncertainty and spoofing, evidence provenance, role permissions, stage transitions, retry idempotency and offline reconciliation. Keep independent acceptance and payment authority separate.',proof:'Adversarial tests, reconciliation logs, access-control results, verified work samples and documented exception handling.'},
+          {name:'Water balance and performance attribution',body:'Use comparable supply, pressure and demand conditions. Distinguish physical leakage from apparent losses and legitimate consumption. Do not infer prevented bursts or savings solely from sensor alarms.',proof:'Metered baseline, comparison cohort, adjustment method, independent review and actual cost data.'}
+        ].map(item=><details key={item.name} className="rounded-xl border border-slate-700 bg-slate-900 p-4"><summary className="min-h-11 cursor-pointer font-semibold text-cyan-200">{item.name}</summary><p className="mt-2 text-sm leading-relaxed text-slate-300">{item.body}</p><p className="mt-3 text-sm text-slate-200"><strong>Evidence required:</strong> {item.proof}</p></details>)}
+        <Link href="/pilot-evidence" className="inline-flex min-h-11 items-center text-cyan-200 underline">Inspect the acceptance worksheet</Link>
+      </section>
       <Link href="/explore" className="inline-flex min-h-11 items-center text-cyan-200 underline">Back to more details</Link>
     </div>
   );
