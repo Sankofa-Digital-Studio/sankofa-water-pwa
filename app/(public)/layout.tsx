@@ -21,10 +21,10 @@ const NAV_LINKS = [
   { href: '/architecture', label: 'Architecture', icon: Cpu },
   { href: '/map', label: 'Demo map', icon: MapPin },
   { href: '/dashboard', label: 'Economics', icon: TrendingUp },
-  { href: '/field', label: 'Field workspace', icon: Wrench, protectedBadge: true },
+  { href: '/pilot-evidence', label: 'Evidence', icon: FileCheck2 },
   { href: '/sla', label: 'SLA Portal', icon: ShieldCheck },
-  { href: '/critic', label: 'Critic Loop', icon: Activity },
-  { href: '/dossiers', label: 'Dossiers', icon: FileCheck2, protectedBadge: true },
+  { href: '/critic', label: 'Evaluate', icon: Activity },
+  
 ];
 
 export default function PublicLayout({ children }: PublicLayoutProps) {
@@ -53,7 +53,7 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
             </div>
 
             {/* 7-Tab Navigation */}
-            <nav className="hidden lg:flex items-center gap-1 text-sm font-medium">
+            <nav aria-label="Public navigation" className="hidden xl:flex items-center gap-1 text-sm font-medium">
               {NAV_LINKS.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -64,7 +64,7 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
                   >
                     <Icon size={14} className="text-amber-500/80" />
                     <span>{item.label}</span>
-                    {item.protectedBadge && (
+                    {("protectedBadge" in item && item.protectedBadge) && (
                       <span className="text-[9px] bg-slate-800 text-slate-400 px-1 py-0.2 rounded font-mono">
                         auth
                       </span>
@@ -87,7 +87,7 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
           </div>
 
           {/* Mobile Navigation Row */}
-          <div className="lg:hidden flex items-center gap-1 overflow-x-auto py-2 border-t border-slate-900 scrollbar-none text-xs">
+          <div className="xl:hidden flex items-center gap-1 overflow-x-auto py-2 border-t border-slate-900 scrollbar-none text-xs">
             {NAV_LINKS.map((item) => (
               <Link
                 key={item.href}

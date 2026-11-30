@@ -11,7 +11,7 @@ import { WorkflowCards } from '@/components/ui/workflow-cards';
 
 const workflow = [
   { title: 'Triage a pressure event', body: 'Review a simulated pressure anomaly on the network map and decide whether it warrants a crew visit.', href: '/map', action: 'Open demo map', icon: MapPin },
-  { title: 'Record the field outcome', body: 'A technician records arrival, work performed and closeout evidence for supervisor review.', href: '/field', action: 'Open technician workspace', icon: ClipboardCheck },
+  { title: 'Record the field outcome', body: 'A technician records arrival, work performed and closeout evidence for supervisor review.', href: '/critic#field-demo', action: 'Try the field evidence demo', icon: ClipboardCheck },
   { title: 'Review the business case', body: 'Vary the assumptions behind the savings model and identify which inputs the pilot needs to measure.', href: '/dashboard', action: 'Explore the financial model', icon: ChartNoAxesCombined },
 ];
 
@@ -30,6 +30,7 @@ export default function PilotHome() {
           <div className="mt-8 flex flex-wrap gap-3">
             <a href="#pilot-simulator" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-cyan-300 px-5 font-bold text-slate-950 hover:bg-cyan-200">Run the pilot demo <ArrowDown size={17} aria-hidden="true" /></a>
             <a href="#pilot-scope" className="inline-flex min-h-12 items-center rounded-xl border border-slate-600 px-5 font-semibold text-white hover:bg-slate-800">Review pilot scope</a>
+            <Link href="/critic" className="inline-flex min-h-12 items-center rounded-xl border border-cyan-600 px-5 font-semibold text-cyan-200 hover:bg-slate-800">Independent evaluation</Link>
           </div>
         </div>
         <div className="self-center rounded-2xl border border-cyan-800/60 bg-slate-950/70 p-5 sm:p-7">

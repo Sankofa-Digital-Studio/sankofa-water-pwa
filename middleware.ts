@@ -6,13 +6,13 @@ import { createServerClient } from "@supabase/ssr";
  * Any path that starts with one of these prefixes will redirect
  * unauthenticated visitors to /login.
  */
-const PROTECTED_PREFIXES = ["/protected", "/dashboard", "/admin"] as const;
+const PROTECTED_PREFIXES = ["/protected", "/field", "/dossiers", "/admin"] as const;
 
 /**
  * Routes that authenticated users should not visit
  * (e.g. login / signup → redirect to dashboard).
  */
-const AUTH_ROUTES = ["/login", "/signup", "/forgot-password"] as const;
+const AUTH_ROUTES = ["/auth/login"] as const;
 
 export async function middleware(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
@@ -75,16 +75,16 @@ export async function middleware(request: NextRequest) {
   // 1. Authenticated users visiting auth routes → redirect to dashboard
   if (user && AUTH_ROUTES.some((route) => pathname.startsWith(route))) {
     const url = request.nextUrl.clone();
-    url.pathname = "/dashboard";
+    url.pathname = "/field";
     return NextResponse.redirect(url);
   }
 
   // 2. Unauthenticated users visiting protected routes → redirect to login
-  if (!user && PROTECTED_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
+  if (!user && !(process.env.NODE_ENV !== "production" && process.env.NEXT_PUBLIC_ALLOW_DEMO === "true") && PROTECTED_PREFIXES.some((prefix) => (pathname === prefix || pathname.startsWith(prefix + "/")))) {
     const url = request.nextUrl.clone();
-    url.pathname = "/login";
+    url.pathname = "/auth/login";
     // Preserve the original destination so we can redirect back after login
-    url.searchParams.set("redirectTo", pathname);
+    url.searchParams.set("redirect", pathname);
     return NextResponse.redirect(url);
   }
 
