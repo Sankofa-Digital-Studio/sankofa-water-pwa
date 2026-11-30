@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import {
   Wrench,
   Navigation,
@@ -158,8 +159,9 @@ export default function FieldAntiGhostWorkPage() {
             Technician Verification & Sign-off PWA
           </h1>
           <p className="text-xs sm:text-sm text-slate-300 font-light">
-            Guarantees contractor payments are issued only for physical excavations verified within 15 metres of pipe centerline.
+            Simulate work-order progression and geofence checks. Use independent evidence review for contractor claims.
           </p>
+          <Link href="/pilot-evidence#contractor-claims" className="inline-flex min-h-11 items-center text-sm font-semibold text-cyan-200 underline">Open contractor claim checklist</Link>
         </div>
 
         <Button
