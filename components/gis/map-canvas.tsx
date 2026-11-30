@@ -82,7 +82,7 @@ export function MapCanvas({
     const lines: Array<{ x1: number; y1: number; x2: number; y2: number; id: string; material: string }> = [];
 
     // Pre-defined pipe segments connecting Welkom nodes logically
-    const pairs = [
+    const pairs: [string, string][] = [
       ['101', '102'],
       ['102', '103'],
       ['103', '104'],

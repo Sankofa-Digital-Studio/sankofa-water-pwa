@@ -14,7 +14,7 @@ test.describe('Field Anti-Ghost-Work PWA (field-pwa.spec.ts)', () => {
     await expect(stageButton).toBeDisabled();
 
     // Verify geofence anti-ghost-work warning text
-    await expect(page.locator('text=Outside 15m geofence')).toBeVisible();
+    await expect(page.getByTestId('ticket-card-TKT-8841-WLK').getByText(/Outside 15m geofence/).first()).toBeVisible();
   });
 
   test('Stage advance succeeds when GPS ≤ 15m', async ({ page }) => {
@@ -31,10 +31,10 @@ test.describe('Field Anti-Ghost-Work PWA (field-pwa.spec.ts)', () => {
     await stageButton.click();
 
     // Verify stage 1 excavation verified banner or progression to stage 2
-    await expect(page.locator('[data-testid="stage-complete-1"]')).toBeVisible();
+    await expect(page.getByTestId('ticket-card-TKT-8841-WLK').getByRole('button', { name: /Verify Stage 2/ })).toBeVisible();
   });
 
-  test('Offline mode queues to IndexedDB', async ({ page }) => {
+  test('Simulated offline mode increments queue counter', async ({ page }) => {
     await page.goto('/field');
 
     // Toggle offline field mode switch

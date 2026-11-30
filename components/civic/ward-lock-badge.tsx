@@ -45,6 +45,7 @@ export function WardLockBadge({
     <div
       className={`inline-flex flex-col gap-1 p-2 rounded-lg text-xs bg-amber-500/10 text-amber-400 border border-amber-500/40 shadow-sm ${className}`}
       data-testid={`ward-lock-${wardId}`}
+      data-expires-at={expiresAt ? new Date(expiresAt).getTime() : undefined}
     >
       <div className="flex items-center gap-1.5 font-bold">
         <Lock size={13} className="text-amber-400 animate-pulse" />

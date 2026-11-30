@@ -161,7 +161,7 @@ export function TransientBurstWalkthrough() {
               Hydraulic Transient Suppression & Pipeline Loss Recovery
             </h2>
             <p className="text-xs sm:text-sm text-slate-300 font-light leading-relaxed">
-              A comprehensive technical explanation of how suppressing destructive 12-bar water hammer surges directly prevents 18 catastrophic pipeline ruptures per month across Welkom's aged reticulation grid.
+              A comprehensive technical explanation of how suppressing destructive 12-bar water hammer surges directly prevents 18 catastrophic pipeline ruptures per month across Welkom&apos;s aged reticulation grid.
             </p>
           </div>
 

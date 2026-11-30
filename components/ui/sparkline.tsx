@@ -36,7 +36,7 @@ export function Sparkline({
 
   // Build gradient stops based on colorFn
   const lastVal = values[values.length - 1];
-  const strokeColor = colorFn(lastVal);
+  const strokeColor = colorFn(lastVal ?? 0);
 
   return (
     <svg

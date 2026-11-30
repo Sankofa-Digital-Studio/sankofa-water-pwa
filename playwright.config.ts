@@ -18,13 +18,13 @@ export default defineConfig({
   retries: process.env["CI"] ? 2 : 0,
 
   // Opt out of parallel tests on CI
-  workers: process.env["CI"] ? 1 : undefined,
+  ...(process.env["CI"] ? { workers: 1 } : {}),
 
   // Reporter to use
   reporter: [
     ["html", { outputFolder: "playwright-report", open: "never" }],
     ["list"],
-    ...(process.env["CI"] ? [["github"] as [string]] : []),
+    ...(process.env["CI"] ? [["github"] as ["github"]] : []),
   ],
 
   // Shared settings for all the projects below
