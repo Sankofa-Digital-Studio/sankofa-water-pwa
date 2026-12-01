@@ -88,7 +88,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Role check: admin, supervisor, engineer
-    const userRole = (user.app_metadata?.role as string) || (user.user_metadata?.role as string) || '';
+    const userRole = (user.app_metadata?.role as string) || '';
     const allowedRoles = ['admin', 'supervisor', 'engineer'];
 
     if (!allowedRoles.includes(userRole.toLowerCase())) {

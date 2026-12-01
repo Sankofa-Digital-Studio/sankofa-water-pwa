@@ -4,12 +4,14 @@ import { POST } from '@/app/api/v1/dossiers/sign/route';
 import {
   __resetMock,
   __setMockData,
+  __setMockUser,
 } from '../../mocks/supabase.mock';
 import { computeDeterministicSha256 } from '../../mocks/crypto.mock';
 
 describe('API Integration: POST /api/v1/dossiers/sign (POPIA Immutable LOI)', () => {
   beforeEach(() => {
     __resetMock();
+    __setMockUser({id:'test-cfo',email:'cfo@example.test',app_metadata:{role:'cfo'}});
   });
 
   it('rejects submission with empty signatory name with 400', async () => {

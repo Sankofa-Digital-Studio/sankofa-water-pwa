@@ -8,3 +8,5 @@ Keep Start and Try it understandable without jargon. Provide optional technical 
 
 ## Review continuity
 The guided example and initial financial assumptions use a common synthetic incident definition. Simple and detailed modes share the current step and evidence state. Draft intervention proposals are read-only. Production aliases remain untouched.
+
+Staff sign-in is visible in the public header. Actual staff sessions require the authorised water Supabase project; no other product database is used. Role checks use server-managed app metadata. Email link callbacks restrict redirect destinations; local development bypass is disabled in hosted production builds.

@@ -1,13 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createAdminClient } from '@/lib/supabase/server';
+import { createServerClient, createAdminClient } from '@/lib/supabase/server';
 import { hashIp, generateRefCode } from '@/lib/utils/hmac.utils';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {
   try {
+    const auth=await createServerClient();
+    const {data:{user},error:authError}=await auth.auth.getUser();
+    if(authError||!user)return NextResponse.json({error:'Authentication required'},{status:401});
+    if(!['admin','supervisor','cfo'].includes(String(user.app_metadata?.role??'')))return NextResponse.json({error:'Not authorised to sign dossiers'},{status:403});
     const body = await req.json();
-    const { dossierCode, signatoryName, signatoryRole } = body;
+    const { dossierCode, signatoryName } = body;
+    const signatoryRole = body.signatoryRole ?? body.signatoryTitle;
 
     // Validate mandatory fields
     if (!signatoryName || typeof signatoryName !== 'string' || signatoryName.trim().length === 0) {
