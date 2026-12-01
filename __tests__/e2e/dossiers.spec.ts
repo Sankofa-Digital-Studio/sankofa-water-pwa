@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Strategic Stakeholder Dossiers (dossiers.spec.ts)', () => {
-  test('Dossier signing form submits correctly', async ({ page }) => {
+  test('Draft dossier does not fabricate a signed record', async ({ page }) => {
     await page.goto('/dossiers');
 
     // Handle authentication redirect if running in protected mode
@@ -28,9 +28,8 @@ test.describe('Strategic Stakeholder Dossiers (dossiers.spec.ts)', () => {
 
     // Verify cryptographic signed record banner is displayed
     const signedBanner = page.locator('[data-testid="signed-record-banner"]');
-    await expect(signedBanner).toBeVisible();
-    await expect(signedBanner).toContainText('Adv. T. Mokwena');
-    await expect(signedBanner).toContainText('Chief Financial Officer');
+    await expect(signedBanner).not.toBeVisible();
+    await expect(page.getByTestId('dossier-feedback')).toContainText('No signature was saved');
   });
 
   test('Print button triggers window.print', async ({ page }) => {

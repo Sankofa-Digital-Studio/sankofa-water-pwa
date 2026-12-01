@@ -5,6 +5,7 @@ import { hashIp, generateRefCode } from '@/lib/utils/hmac.utils';
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {
+  if(process.env.VERCEL_ENV==='preview')return NextResponse.json({error:'Draft signing is disabled in evaluation'},{status:403});
   try {
     const auth=await createServerClient();
     const {data:{user},error:authError}=await auth.auth.getUser();

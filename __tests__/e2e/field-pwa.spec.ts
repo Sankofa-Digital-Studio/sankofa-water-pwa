@@ -44,15 +44,13 @@ test.describe('Field Anti-Ghost-Work PWA (field-pwa.spec.ts)', () => {
     // Ensure GPS is within geofence
     const slider = page.locator('[data-testid="gps-distance-slider"]');
     await slider.fill('5');
-    await slider.dispatchEvent('change');
 
     // Advance stage in offline mode
     const stageButton = page.locator('[data-testid="stage-advance-btn-1"]');
-    if (await stageButton.isVisible()) {
-      await stageButton.click();
-    }
+    await expect(stageButton).toBeEnabled();
+    await stageButton.click();
 
-    // Verify IndexedDB queued attestation count increments
+    // Verify the simulated queue counter increments
     const queuedBadge = page.locator('[data-testid="queued-count-badge"]');
     await expect(queuedBadge).toContainText('1');
   });

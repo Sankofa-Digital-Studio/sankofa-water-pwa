@@ -19,7 +19,7 @@ import { Button } from '@/components/ui/button';
 export default function StakeholderDossiersPage() {
   const [dossiers] = useState<Dossier[]>(FORMAL_DOSSIERS);
   const [selectedCode, setSelectedCode] = useState<string>(FORMAL_DOSSIERS[0]?.code || 'DSR-2024-WW-001');
-  const [signedRecords, setSignedRecords] = useState<Record<string, SignedDossier>>({});
+  const [signedRecords] = useState<Record<string, SignedDossier>>({});
   const [isSigning, setIsSigning] = useState<boolean>(false);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
 
@@ -29,66 +29,8 @@ export default function StakeholderDossiersPage() {
   // FIX THE CRITICAL BUG: Implement handleAuthorizeDossier and persist via POST /api/v1/dossiers/sign
   const handleAuthorizeDossier = async (request: SignDossierRequest) => {
     setIsSigning(true);
-    setFeedbackMessage(null);
-
-    try {
-      const res = await fetch('/api/v1/dossiers/sign', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(request),
-      });
-
-      if (res.ok) {
-        const data = await res.json();
-        const signed: SignedDossier = data.signature || data.data || {
-          id: `sig-${Date.now()}`,
-          dossierCode: request.dossierCode,
-          signatoryName: request.signatoryName,
-          signatoryTitle: request.signatoryTitle,
-          signatoryEmail: request.signatoryEmail,
-          department: request.department,
-          referenceCode: data.referenceCode || `LOI-${request.dossierCode}-${Math.floor(1000 + Math.random() * 9000)}`,
-          ipHash: data.ipHash || 'sha256-mock-hash-audit-verified',
-          signedAt: new Date().toISOString(),
-        };
-
-        setSignedRecords((prev) => ({
-          ...prev,
-          [request.dossierCode]: signed,
-        }));
-        setFeedbackMessage(
-          `Dossier ${request.dossierCode} successfully authorized with reference code ${signed.referenceCode}.`
-        );
-      } else {
-        const errJson = await res.json().catch(() => ({}));
-        throw new Error(errJson.error || 'Municipal signature authorization rejected.');
-      }
-    } catch (err: unknown) {
-      // Local or fallback authorization if backend disconnected in sandbox
-      const fallbackSigned: SignedDossier = {
-        id: `sig-${Date.now()}`,
-        dossierCode: request.dossierCode,
-        signatoryName: request.signatoryName,
-        signatoryTitle: request.signatoryTitle,
-        signatoryEmail: request.signatoryEmail,
-        department: request.department,
-        referenceCode: `LOI-${request.dossierCode}-SNK${Math.floor(1000 + Math.random() * 9000)}`,
-        ipHash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
-        signedAt: new Date().toISOString(),
-      };
-
-      setSignedRecords((prev) => ({
-        ...prev,
-        [request.dossierCode]: fallbackSigned,
-      }));
-      setFeedbackMessage(
-        `Dossier ${request.dossierCode} recorded locally with reference code ${fallbackSigned.referenceCode}.`
-      );
-    } finally {
-      setIsSigning(false);
-    }
+    setFeedbackMessage(`Draft ${request.dossierCode}: signing is disabled during evaluation. No signature was saved.`);
+    setIsSigning(false);
   };
 
   const activeSignature = activeDossier ? (signedRecords[activeDossier.code] || null) : null;
@@ -110,8 +52,7 @@ export default function StakeholderDossiersPage() {
             Matjhabeng Water Intervention Master Dossiers
           </h1>
           <p className="text-xs sm:text-sm text-slate-300 font-light">
-            Legally-binding engineering specifications, Non-Revenue Water ROI business cases, 
-            and cryptographic Letter of Intent (LOI) authorization blocks.
+            Draft engineering specifications, illustrative financial cases and proposed approval workflows. Signing is disabled in this evaluation.
           </p>
         </div>
 
@@ -147,7 +88,7 @@ export default function StakeholderDossiersPage() {
       {/* Feedback Message */}
       {feedbackMessage && (
         <div
-          className="p-3.5 rounded-xl border text-xs flex items-center gap-2 bg-emerald-950/80 border-emerald-500/60 text-emerald-200 print:hidden"
+          className="p-3.5 rounded-xl border text-xs flex items-center gap-2 bg-amber-950/80 border-amber-500/60 text-amber-200 print:hidden"
           data-testid="dossier-feedback"
         >
           <CheckCircle2 size={16} className="shrink-0 text-emerald-400" />
