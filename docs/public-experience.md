@@ -10,3 +10,6 @@ Keep Start and Try it understandable without jargon. Provide optional technical 
 The guided example and initial financial assumptions use a common synthetic incident definition. Simple and detailed modes share the current step and evidence state. Draft intervention proposals are read-only. Production aliases remain untouched.
 
 Staff sign-in is visible in the public header. Actual staff sessions require the authorised water Supabase project; no other product database is used. Role checks use server-managed app metadata. Email link callbacks restrict redirect destinations; local development bypass is disabled in hosted production builds.
+
+## Orientation redesign
+The public landing page explains the whole proposal and one concrete illustrative outcome without requiring interaction. The primary navigation is ordered Start → Try it → Costs & savings, while More details and Feedback are utilities. Every interior page identifies its location; specialist pages link back to the library. The interactive example can be skipped. Draft dossiers do not show signature controls. The specialist content and model remain available.

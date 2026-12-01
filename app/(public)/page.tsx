@@ -1,44 +1,20 @@
 import Link from 'next/link';
-import { ArrowRight, Droplets } from 'lucide-react';
-
-export const metadata = {title:'Find water leaks sooner | Sankofa Water',description:'Understand how a proposed water monitoring pilot could help Matjhabeng find leaks and check repairs.'};
-
-export default function PilotHome() {
-  return <div className="mx-auto max-w-5xl space-y-14 pb-8">
-    <section className="grid items-center gap-8 lg:grid-cols-[1.2fr_1fr]">
-      <div>
-        <p className="mb-4 flex items-center gap-2 text-sm font-semibold text-cyan-300"><Droplets size={18} aria-hidden="true"/> A proposed solution for Matjhabeng</p>
-        <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-6xl">Find water leaks sooner. Check that repairs are done.</h1>
-        <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-300">When an underground pipe bursts, water can be lost for hours before anyone finds the problem. Sankofa Water proposes small sensors and a simple repair tracking system to help municipal teams respond sooner.</p>
-        <Link href="/try" className="mt-7 inline-flex min-h-12 items-center gap-3 rounded-xl bg-cyan-300 px-6 py-3 text-base font-bold text-slate-950 hover:bg-cyan-200 hover:text-slate-950">Try a burst pipe example <ArrowRight size={20} aria-hidden="true"/></Link>
-        <p className="mt-3 text-sm text-slate-400">About 3 minutes · No account needed</p>
-      </div>
-      <figure className="overflow-hidden rounded-3xl border border-slate-800 bg-slate-900 p-5 sm:p-7">
-        <svg viewBox="0 0 360 220" role="img" aria-label="Water travels through an underground pipe towards homes. A crack leaks water into the ground before it reaches a home." className="w-full">
-          <rect width="360" height="220" rx="16" fill="#0b2030"/>
-          <path d="M0 88 H360 V220 H0Z" fill="#172a38"/>
-          <path d="M18 88 H342" stroke="#64748b" strokeWidth="2"/>
-          <path d="M48 88 V47 H100 V88 M40 49 L74 20 108 49" fill="#183a4a" stroke="#7dd3fc" strokeWidth="3"/>
-          <path d="M255 88 V46 H312 V88 M245 48 L284 19 322 48" fill="#183a4a" stroke="#7dd3fc" strokeWidth="3"/>
-          <path d="M74 88 V132 H284 V88" fill="none" stroke="#475569" strokeWidth="24" strokeLinejoin="round"/>
-          <path d="M74 88 V132 H284 V88" fill="none" stroke="#38bdf8" strokeWidth="10" strokeLinejoin="round"/>
-          <path d="M174 124 L166 134 180 140 171 151" fill="none" stroke="#fbbf24" strokeWidth="4"/>
-          <path d="M174 153 C157 173 157 186 174 188 C191 186 191 173 174 153Z" fill="#38bdf8"/>
-          <path d="M190 167 L226 185" stroke="#fbbf24" strokeWidth="2"/>
-          <text x="230" y="192" fill="#fde68a" fontSize="13">Hidden leak</text>
-          <text x="18" y="207" fill="#cbd5e1" fontSize="12">Underground water pipe</text>
-        </svg>
-        <figcaption className="mt-4 text-sm leading-relaxed text-slate-300">A leak is not always visible from the road. Pressure changes can provide an early warning, but a crew still needs to investigate.</figcaption>
-      </figure>
-    </section>
-    <section aria-labelledby="why-title" className="border-t border-slate-800 pt-8">
-      <h2 id="why-title" className="text-2xl font-bold text-white sm:text-3xl">Why this matters</h2>
-      <dl className="mt-6 grid gap-6 sm:grid-cols-3">
-        <div><dt className="font-bold text-cyan-200">Residents</dt><dd className="mt-2 leading-relaxed text-slate-300">Less time waiting for a burst pipe to be found and repaired.</dd></div>
-        <div><dt className="font-bold text-cyan-200">Municipal teams</dt><dd className="mt-2 leading-relaxed text-slate-300">A clearer place to investigate and a record of the work done.</dd></div>
-        <div><dt className="font-bold text-cyan-200">Council</dt><dd className="mt-2 leading-relaxed text-slate-300">Evidence to judge whether the cost of the system is worth the benefit.</dd></div>
-      </dl>
-      <p className="mt-6 text-sm leading-relaxed text-slate-400">These are intended benefits, not achieved results. A supervised pilot must measure them before any expansion.</p>
-    </section>
-  </div>;
+import {ArrowRight,Activity,Wrench,ClipboardCheck} from 'lucide-react';
+import {REVIEW_SCENARIO as scenario,avoidedHours} from '@/lib/constants/review-scenario';
+export const metadata={title:'Find water leaks sooner',description:'Understand the proposed Matjhabeng water monitoring and repair verification pilot.'};
+const phases=[
+ {icon:Activity,title:'Find the problem',body:'Sensors notice unusual pressure changes. A municipal operator checks the warning.'},
+ {icon:Wrench,title:'Fix the pipe',body:'A crew investigates the suspected location and repairs the damaged pipe.'},
+ {icon:ClipboardCheck,title:'Check the repair',body:'A supervisor reviews the work evidence before any separate payment decision.'},
+];
+export default function PilotHome(){
+ return <div className="mx-auto max-w-5xl space-y-10 sm:space-y-14">
+  <section className="grid items-center gap-7 lg:grid-cols-[1.1fr_0.9fr]">
+   <div><p className="mb-3 text-sm font-semibold text-cyan-300">A proposed municipal water-loss solution</p><h1 className="text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">Find water leaks sooner. Check that repairs are done.</h1><p className="mt-4 text-lg leading-relaxed text-slate-300">Water can escape from underground pipes for hours before a problem is found. Sankofa Water connects early warnings, repair crews and evidence of completed work in one proposed system.</p><Link href="/try" className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-xl bg-cyan-300 px-5 py-3 font-bold text-slate-950 hover:text-slate-950 sm:w-auto">Try a burst pipe example <ArrowRight size={20} aria-hidden="true"/></Link><p className="mt-2 text-sm text-slate-400">Optional interactive example · About 3 minutes</p></div>
+   <figure className="rounded-2xl border border-slate-800 bg-slate-900 p-5"><svg viewBox="0 0 360 220" role="img" aria-label="Underground pipe carrying water to homes, with a hidden leak and a nearby pressure sensor." className="w-full"><rect width="360" height="220" rx="14" fill="#0b2030"/><path d="M0 88H360V220H0Z" fill="#172a38"/><path d="M0 88H360" stroke="#64748b" strokeWidth="2"/><path d="M48 88V47H100V88M40 49L74 20 108 49M255 88V46H312V88M245 48L284 19 322 48" fill="#183a4a" stroke="#7dd3fc" strokeWidth="3"/><path d="M74 88V132H284V88" fill="none" stroke="#475569" strokeWidth="24" strokeLinejoin="round"/><path d="M74 88V132H284V88" fill="none" stroke="#38bdf8" strokeWidth="10" strokeLinejoin="round"/><rect x="126" y="104" width="18" height="19" rx="3" fill="#67e8f9"/><path d="M135 105V92" stroke="#67e8f9" strokeWidth="2"/><text x="112" y="82" fill="#a5f3fc" fontSize="12">Sensor</text><path d="M174 124L166 134 180 140 171 151" fill="none" stroke="#fbbf24" strokeWidth="4"/><path d="M174 153C157 173 157 186 174 188C191 186 191 173 174 153Z" fill="#38bdf8"/><path d="M190 167L226 185" stroke="#fbbf24" strokeWidth="2"/><text x="230" y="192" fill="#fde68a" fontSize="13">Hidden leak</text></svg><figcaption className="mt-3 text-sm leading-relaxed text-slate-300">A sensor provides an early warning; it does not repair the pipe or prove the precise location.</figcaption></figure>
+  </section>
+  <section aria-labelledby="how-title" className="border-t border-slate-800 pt-7"><h2 id="how-title" className="text-2xl font-bold text-white">How it works, in three steps</h2><ol className="mt-5 grid gap-5 md:grid-cols-3">{phases.map((p,i)=><li key={p.title} className="flex gap-4 md:block"><div className="flex items-center gap-2 text-cyan-200"><span className="grid size-11 shrink-0 place-items-center rounded-xl border border-cyan-900 bg-cyan-950/40"><p.icon size={21} aria-hidden="true"/></span><span className="text-sm font-bold md:inline hidden">0{i+1}</span></div><div className="md:mt-3"><h3 className="text-lg font-bold text-white">{i+1}. {p.title}</h3><p className="mt-1 leading-relaxed text-slate-300">{p.body}</p></div></li>)}</ol></section>
+  <section aria-labelledby="value-title" className="rounded-2xl border border-slate-800 bg-slate-900 p-5 sm:p-7"><p className="text-sm font-semibold text-cyan-300">One fictional incident · {scenario.id}</p><h2 id="value-title" className="mt-2 text-2xl font-bold text-white">Why a faster repair matters</h2><p className="mt-3 text-slate-300">Imagine a leak losing {scenario.flowKlPerHour.toLocaleString('en-ZA')} kilolitres of water every hour. Repairing it in {scenario.interventionHours} hours instead of {scenario.baselineHours} could avoid {avoidedHours} hours of water loss.</p><div className="mt-5 grid gap-3 sm:grid-cols-2"><div><p className="text-sm text-slate-400">Illustrative water loss avoided</p><p className="mt-1 text-3xl font-extrabold text-cyan-200">{(scenario.flowKlPerHour*avoidedHours*1000).toLocaleString('en-ZA')} litres</p></div><div><p className="text-sm text-slate-400">What council must decide</p><p className="mt-1 font-semibold text-white">Is the benefit worth the cost?</p><Link href="/dashboard" className="inline-flex min-h-11 items-center gap-2 text-cyan-200 underline">See costs & savings <ArrowRight size={16}/></Link></div></div><p className="mt-4 text-sm text-slate-400">Example only. Actual benefits require a measured pilot.</p></section>
+  <section className="border-t border-slate-800 pt-6"><h2 className="text-xl font-bold text-white">Need the technical or financial detail?</h2><p className="mt-2 max-w-2xl text-slate-300">The specialist references contain the full proposed engineering, business case, council evidence and intervention dossiers. You can open them directly without completing the demonstration.</p><Link href="/explore" className="mt-2 inline-flex min-h-11 items-center gap-2 font-semibold text-cyan-200 underline">Open specialist references <ArrowRight size={16}/></Link></section>
+ </div>;
 }

@@ -14,22 +14,9 @@ test.describe('Strategic Stakeholder Dossiers (dossiers.spec.ts)', () => {
       await page.goto('/dossiers');
     }
 
-    // Locate signature block
-    const signatureBlock = page.locator('[data-testid="signature-block"]');
-    await expect(signatureBlock).toBeVisible();
-
-    // Fill in LOI signatory fields
-    await page.fill('[data-testid="input-signatory-name"]', 'Adv. T. Mokwena');
-    await page.fill('[data-testid="input-signatory-title"]', 'Chief Financial Officer');
-    await page.fill('[data-testid="input-signatory-email"]', 'mokwena@matjhabeng.gov.za');
-
-    // Submit LOI signature
-    await page.click('button[type="submit"]:has-text("Sign")');
-
-    // Verify cryptographic signed record banner is displayed
-    const signedBanner = page.locator('[data-testid="signed-record-banner"]');
-    await expect(signedBanner).not.toBeVisible();
-    await expect(page.getByTestId('dossier-feedback')).toContainText('No signature was saved');
+    await expect(page.getByTestId('signature-block')).toHaveCount(0);
+    await expect(page.getByTestId('signed-record-banner')).toHaveCount(0);
+    await expect(page.getByTestId('dossier-feedback')).toContainText('No signature can be saved');
   });
 
   test('Print button triggers window.print', async ({ page }) => {

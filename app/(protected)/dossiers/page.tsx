@@ -10,7 +10,7 @@ import {
   RotateCcw,
   BookOpen,
 } from 'lucide-react';
-import { Dossier, SignedDossier, SignDossierRequest } from '@/types/dossiers.types';
+import { Dossier } from '@/types/dossiers.types';
 import { FORMAL_DOSSIERS } from '@/lib/constants/dossiers';
 import { DossierSelector } from '@/components/dossiers/dossier-selector';
 import { DossierViewer } from '@/components/dossiers/dossier-viewer';
@@ -19,21 +19,8 @@ import { Button } from '@/components/ui/button';
 export default function StakeholderDossiersPage() {
   const [dossiers] = useState<Dossier[]>(FORMAL_DOSSIERS);
   const [selectedCode, setSelectedCode] = useState<string>(FORMAL_DOSSIERS[0]?.code || 'DSR-2024-WW-001');
-  const [signedRecords] = useState<Record<string, SignedDossier>>({});
-  const [isSigning, setIsSigning] = useState<boolean>(false);
-  const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
-
   const activeDossier =
     dossiers.find((d) => d.code === selectedCode) || dossiers[0];
-
-  // FIX THE CRITICAL BUG: Implement handleAuthorizeDossier and persist via POST /api/v1/dossiers/sign
-  const handleAuthorizeDossier = async (request: SignDossierRequest) => {
-    setIsSigning(true);
-    setFeedbackMessage(`Draft ${request.dossierCode}: signing is disabled during evaluation. No signature was saved.`);
-    setIsSigning(false);
-  };
-
-  const activeSignature = activeDossier ? (signedRecords[activeDossier.code] || null) : null;
 
   return (
     <div className="space-y-6 pb-20">
@@ -80,29 +67,16 @@ export default function StakeholderDossiersPage() {
           selectedCode={selectedCode}
           onSelectCode={(code) => {
             setSelectedCode(code);
-            setFeedbackMessage(null);
           }}
         />
       </div>
 
-      {/* Feedback Message */}
-      {feedbackMessage && (
-        <div
-          className="p-3.5 rounded-xl border text-xs flex items-center gap-2 bg-amber-950/80 border-amber-500/60 text-amber-200 print:hidden"
-          data-testid="dossier-feedback"
-        >
-          <CheckCircle2 size={16} className="shrink-0 text-emerald-400" />
-          <span>{feedbackMessage}</span>
-        </div>
-      )}
+      <p role="status" className="rounded-lg border border-amber-900 bg-amber-950/20 p-4 text-sm text-amber-100" data-testid="dossier-feedback">Draft review only. No signature can be saved during evaluation.</p>
 
       {/* Active Dossier Viewer with Signing Block */}
       {activeDossier && (
         <DossierViewer
           dossier={activeDossier}
-          signedRecord={activeSignature}
-          onSignDossier={handleAuthorizeDossier}
-          isLoading={isSigning}
         />
       )}
 
