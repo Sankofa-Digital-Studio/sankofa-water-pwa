@@ -11,6 +11,7 @@ export default function PublicLayout({children}: {children: React.ReactNode}) {
           <span><span className="block text-lg font-bold">Sankofa Water</span><span className="block text-xs text-slate-400">Matjhabeng pilot proposal</span></span>
         </Link>
         <PublicNavigation />
+        <Link href="/auth/login" className="inline-flex min-h-11 items-center rounded-lg border border-slate-600 px-3 font-semibold text-cyan-200">Staff sign in</Link>
       </div>
     </header>
     <div className="border-b border-cyan-950 bg-cyan-950/30">
@@ -20,7 +21,7 @@ export default function PublicLayout({children}: {children: React.ReactNode}) {
     <footer className="border-t border-slate-800">
       <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-4 px-4 py-6 text-sm text-slate-400 sm:px-6">
         <span>Sankofa Digital Water · Free State, South Africa</span>
-        <Link href="/auth/login" className="text-slate-300 underline">Staff sign in</Link>
+        <Link href="/explore" className="text-slate-300 underline">Specialist references</Link>
       </div>
     </footer>
   </div>;

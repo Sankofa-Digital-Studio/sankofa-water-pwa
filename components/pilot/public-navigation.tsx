@@ -9,7 +9,7 @@ const links = [
   {href:'/explore',label:'More details'},
   {href:'/critic',label:'Feedback'},
 ];
-const detailRoutes = ['/architecture','/map','/sla','/pilot-evidence'];
+const detailRoutes = ['/architecture','/map','/sla','/pilot-evidence','/review-dossiers'];
 
 export function PublicNavigation() {
   const path = usePathname();

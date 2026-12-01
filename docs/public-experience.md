@@ -5,3 +5,6 @@ Acceptance: a new visitor aged 16 or an adult without technical experience can e
 
 ## Progressive disclosure
 Keep Start and Try it understandable without jargon. Provide optional technical explanations at each demonstration step and specialist routes by decision question. The CFO analysis shares the basic calculator inputs and adds explicit cost-realization, distinct avoided repairs, operating cost, horizon, discount, sensitivity, cash flow and export. Keep provider contribution separate from municipal cash flow. Expansion prices conflict in older code; reconcile before procurement. Engineering validation is a design/acceptance checklist, not completed commissioning.
+
+## Review continuity
+The guided example and initial financial assumptions use a common synthetic incident definition. Simple and detailed modes share the current step and evidence state. Draft intervention proposals are read-only. Production aliases remain untouched.

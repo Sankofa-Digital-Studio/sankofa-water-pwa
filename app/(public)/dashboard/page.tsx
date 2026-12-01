@@ -4,7 +4,8 @@ import {useState} from 'react';
 import {CfoAnalysis} from '@/components/pilot/cfo-analysis';
 import {WATER_TARIFF_ZAR_PER_KL,MVP_0_PILOT_FEE_ZAR,MVP_0_PILOT_DURATION_DAYS} from '@/lib/constants/config';
 
-const defaults={events:'3',flow:'28',hours:'24',tariff:String(WATER_TARIFF_ZAR_PER_KL),fee:String(MVP_0_PILOT_FEE_ZAR)};
+import {REVIEW_SCENARIO as scenario,avoidedHours} from '@/lib/constants/review-scenario';
+const defaults={events:String(scenario.monthlyIncidents),flow:String(scenario.flowKlPerHour),hours:String(avoidedHours),tariff:String(WATER_TARIFF_ZAR_PER_KL),fee:String(MVP_0_PILOT_FEE_ZAR)};
 type Key=keyof typeof defaults;
 const mainFields:{key:Key;label:string;help:string;max:number;step:number}[]=[
  {key:'events',label:'Leaks found and stopped sooner each month',help:'Count only leaks where the system could make a difference.',max:1000,step:1},
@@ -26,7 +27,7 @@ export default function FinancialDashboardPage(){
   return <div key={key}><label htmlFor={'cost-'+key} className="block font-semibold text-white">{label}</label><p id={'help-'+key} className="mt-1 text-sm leading-relaxed text-slate-300">{help}</p><input id={'cost-'+key} type="number" min={0} max={max} step={step} aria-describedby={'help-'+key} aria-invalid={!fieldValid} value={values[key]} onChange={e=>setValues(v=>({...v,[key]:e.target.value}))} className="mt-2 block min-h-12 w-full rounded-lg border border-slate-600 bg-slate-950 px-3 text-lg text-white"/>{!fieldValid&&<p className="mt-1 text-sm text-amber-200">Enter a valid number from 0 to {volume(max)}.</p>}</div>;
  }
  return <div className="mx-auto max-w-4xl space-y-8">
-  <header><p className="text-sm font-semibold text-cyan-300">Example business case</p><h1 className="mt-2 text-3xl font-extrabold text-white sm:text-4xl">What could the system cost and save?</h1><p className="mt-4 text-lg leading-relaxed text-slate-300">If the municipality stops leaks sooner, less water escapes. Try changing the assumptions below to see how the estimated value changes.</p></header>
+  <header><p className="text-sm font-semibold text-cyan-300">Example business case</p><h1 className="mt-2 text-3xl font-extrabold text-white sm:text-4xl">What could the system cost and save?</h1><p className="mt-4 text-lg leading-relaxed text-slate-300">If the municipality stops leaks sooner, less water escapes. The starting flow and response time come from the guided example. The monthly incident count is a separate hypothetical scaling assumption. Try changing the assumptions below to see how the estimated value changes.</p></header>
   <div className="grid gap-6 md:grid-cols-2">
    <section aria-labelledby="inputs-title" className="space-y-5 rounded-2xl border border-slate-700 bg-slate-900 p-5 sm:p-6"><h2 id="inputs-title" className="text-xl font-bold">1. Choose your assumptions</h2>{mainFields.map(f=>field(f.key,f.label,f.help,f.max,f.step))}
     <details className="border-t border-slate-700 pt-4"><summary className="min-h-11 cursor-pointer font-semibold text-cyan-200">Change the price assumptions</summary><div className="mt-3 space-y-5">{field('tariff','Example cost per kL (R)','This is an editable example price, not a verified current tariff.',10000,0.01)}{field('fee','Example pilot price (R)','Proposed 90-day pilot fee, not an approved procurement price.',1000000000,1)}</div></details>
