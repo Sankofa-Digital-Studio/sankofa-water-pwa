@@ -9,6 +9,13 @@ test('first-time visitor follows one clear journey and exports feedback', async 
  await expect(page.getByRole('button',{name:'Continue to crew dispatch'})).toBeDisabled();
  await page.getByLabel('Investigate the warning').check();
  await page.getByRole('button',{name:'Continue to crew dispatch'}).click();
+ await expect(page.getByText(/Jan Hofmeyer Road near the Matjhabeng Civic Centre/)).toBeVisible();
+ await expect(page.getByRole('button',{name:'Continue to repair evidence'})).toBeDisabled();
+ await page.getByLabel('Simulated booking window').selectOption('1');
+ await page.getByRole('button',{name:'Book demo crew'}).click();
+ const jobLink = page.getByRole('link', {name:/Track DEMO-JOB-/});
+ const jobId = (await jobLink.getAttribute('href'))?.split('#')[1];
+ expect(jobId).toMatch(/^DEMO-JOB-/);
  await page.getByRole('button',{name:'Continue to repair evidence'}).click();
  await expect(page.getByRole('button',{name:'Send to supervisor'})).toBeDisabled();
  await page.getByRole('slider',{name:'Simulated distance'}).fill('5');
@@ -25,6 +32,12 @@ test('first-time visitor follows one clear journey and exports feedback', async 
  await page.getByRole('button',{name:'Accept example evidence'}).click();
  await page.getByRole('link',{name:'Next: see possible costs and savings'}).click();
  await expect(page).toHaveURL(/\/dashboard$/);
+ const job = page.getByRole('article').filter({has:page.getByRole('heading',{name:jobId,exact:true})});
+ await expect(job.getByText('Evidence returned for correction',{exact:false})).toBeVisible();
+ await expect(job.getByText('Reserve window · 10:00–12:00 SAST',{exact:true})).toBeVisible();
+ await expect(job.getByText(/On hold · separate municipal authorisation required/)).toBeVisible();
+ await page.reload();
+ await expect(job.getByText('Example evidence accepted',{exact:true})).toBeVisible();
  await page.getByRole('navigation',{name:'Public navigation'}).getByRole('link',{name:'Feedback'}).click();
  await page.getByLabel('I knew what to do next').selectOption('4');
  const download=page.waitForEvent('download');

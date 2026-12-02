@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import {useState} from 'react';
+import { DemoJobRegister } from '@/components/pilot/demo-job-register';
 import {CfoAnalysis} from '@/components/pilot/cfo-analysis';
 import {WATER_TARIFF_ZAR_PER_KL,MVP_0_PILOT_FEE_ZAR,MVP_0_PILOT_DURATION_DAYS} from '@/lib/constants/config';
 
@@ -37,6 +38,7 @@ export default function FinancialDashboardPage(){
     <p className="text-sm leading-relaxed text-slate-400">Formula: leaks × water lost per hour × hours avoided × example cost per kL. Other costs and the actual amount of water saved must be measured during the trial.</p>
    </section>
   </div>
+  <DemoJobRegister />
   <CfoAnalysis basic={{events:Number(values.events),flow:Number(values.flow),hours:Number(values.hours),tariff:Number(values.tariff),fee:Number(values.fee)}} validBasic={ok}/>
   <section className="border-t border-slate-700 pt-6"><h2 className="text-xl font-bold text-white">3. What would council need to decide?</h2><p className="mt-3 leading-relaxed text-slate-300">Agree on the trial area, starting water loss, operating costs, and what results would justify further investment. Do not use an example estimate as proof that the pilot will pay for itself.</p><Link href="/pilot-evidence" className="mt-3 inline-flex min-h-11 items-center text-cyan-200 underline">See what the trial must measure</Link></section>
   <div className="flex flex-wrap gap-4"><Link href="/explore" className="inline-flex min-h-12 items-center text-cyan-200 underline">Explore supporting details</Link><Link href="/critic" className={primary}>Give feedback</Link></div>

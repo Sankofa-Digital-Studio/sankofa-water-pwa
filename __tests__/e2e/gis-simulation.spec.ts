@@ -52,3 +52,19 @@ test.describe('GIS Command Center Simulation (gis-simulation.spec.ts)', () => {
     expect(lockExpiresAt).toBeLessThanOrEqual(Date.now() + 4 * 3600 * 1000);
   });
 });
+
+test('overlapping labels can be resolved without moving map sensors', async ({ page }) => {
+  await page.goto('/map');
+  const pins = page.locator('#layer-lora-nodes > g');
+  await expect(pins).toHaveCount(10);
+  const pin = pins.nth(1);
+  const position = await pin.getAttribute('transform');
+  await page.getByRole('button', { name: 'Resolve overlapping sensors' }).click();
+  await expect(page.locator('#layer-lora-nodes > g > g')).toHaveCount(1);
+  await page.getByLabel('Select a sensor').selectOption('102');
+  await expect(pin).toHaveAttribute('transform', position!);
+  await expect(pin).toHaveAttribute('opacity', '1');
+  await expect(page.locator('[data-testid="node-status-102"]')).toBeVisible();
+  await page.getByRole('button', { name: 'Show all map labels' }).click();
+  await expect(page.locator('#layer-lora-nodes > g > g')).toHaveCount(10);
+});

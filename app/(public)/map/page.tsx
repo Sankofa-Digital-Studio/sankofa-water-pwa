@@ -55,6 +55,7 @@ export default function GisCommandCenterPage() {
     INITIAL_NODES.map((n) => (n.id === '101' ? { ...n, ward: 31 } : n))
   );
 
+  const [resolveCrowding, setResolveCrowding] = useState(false);
   const [selectedNodeId, setSelectedNodeId] = useState<string>('101');
   const [mapLayers, setMapLayers] = useState<MapLayer>(INITIAL_LAYERS);
   const [activeScenario, setActiveScenario] = useState<string | null>(null);
@@ -308,9 +309,27 @@ export default function GisCommandCenterPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Column: GIS Map Canvas + Layer Controls (8 cols) */}
         <div className="lg:col-span-8 space-y-4">
+          <div className="space-y-2 rounded-xl border border-slate-700 bg-slate-900 p-4">
+            <Button type="button" variant="secondary" size="sm" aria-pressed={resolveCrowding} aria-controls="map-sensor-picker" onClick={() => setResolveCrowding(value => !value)} className="min-h-11">
+              {resolveCrowding ? 'Show all map labels' : 'Resolve overlapping sensors'}
+            </Button>
+            <p className="text-sm text-slate-300">
+              {resolveCrowding
+                ? 'Only the selected sensor is labelled on the map. Choose any sensor below to inspect it at its original location.'
+                : 'If sensors overlap, resolve the display to see one map label at a time and select sensors from a list.'}
+            </p>
+            <div id="map-sensor-picker" hidden={!resolveCrowding || !mapLayers.loraNodes}>
+              <label htmlFor="select-map-node" className="block text-sm font-semibold text-slate-100">Select a sensor</label>
+              <select id="select-map-node" className="mt-1 min-h-11 w-full rounded-lg border border-slate-600 bg-slate-950 px-2 text-sm" value={selectedNodeId} onChange={event => setSelectedNodeId(event.target.value)}>
+                {nodes.map(node => <option key={node.id} value={node.id}>{node.name} · Ward {node.ward}</option>)}
+              </select>
+            </div>
+            {resolveCrowding && !mapLayers.loraNodes && <p className="text-sm text-slate-400">Turn on the LoRa node layer to select a sensor.</p>}
+          </div>
           <MapCanvas
             nodes={nodes}
             selectedNodeId={selectedNodeId}
+            focusSelectedNode={resolveCrowding}
             tdoaAlert={tdoaAlert}
             mapLayers={mapLayers}
             activeScenario={activeScenario || undefined}
@@ -329,7 +348,7 @@ export default function GisCommandCenterPage() {
                 Selected Transducer
               </span>
               <span className="text-[11px] font-mono text-amber-400">
-                Click any pin on map
+                {resolveCrowding ? 'Use the sensor list' : 'Click any pin on map'}
               </span>
             </div>
             {selectedNode && (
