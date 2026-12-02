@@ -86,52 +86,21 @@ export default function FieldAntiGhostWorkPage() {
         prev.map((t) => (t.id === ticketId ? { ...t, status: nextStatus } : t))
       );
       setActionMessage(
-        `OFFLINE MODE: Stage ${targetStage} advancement queued to IndexedDB. Synced when back online.`
+        `OFFLINE MODE: Stage ${targetStage} added to the example counter. No persistent queue created.`
       );
       setIsAdvancing(false);
       return;
     }
 
-    // Online: Call PATCH /api/v1/tickets
-    try {
-      const res = await fetch('/api/v1/tickets', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ticketId,
-          targetStage,
-          lat: -27.978,
-          lng: 26.667,
-          accuracyM: 3.2,
-        }),
-      });
-
-      if (res.ok) {
-        setTickets((prev) =>
-          prev.map((t) => (t.id === ticketId ? { ...t, status: nextStatus } : t))
-        );
-        setActionMessage(`Stage ${targetStage} verified and recorded on ledger.`);
-      } else {
-        // Fallback for mock/local test
-        setTickets((prev) =>
-          prev.map((t) => (t.id === ticketId ? { ...t, status: nextStatus } : t))
-        );
-        setActionMessage(`Stage ${targetStage} recorded on ledger.`);
-      }
-    } catch {
-      // In disconnected testing environments, still advance locally
-      setTickets((prev) =>
-        prev.map((t) => (t.id === ticketId ? { ...t, status: nextStatus } : t))
-      );
-      setActionMessage(`Stage ${targetStage} recorded.`);
-    } finally {
-      setIsAdvancing(false);
-    }
+    // Fictional tickets and synthetic coordinates never reach the live API.
+    setTickets(prev=>prev.map(t=>t.id===ticketId?{...t,status:nextStatus}:t));
+    setActionMessage(`Example stage ${targetStage} completed locally. No official ledger entry created.`);
+    setIsAdvancing(false);
   };
 
   const handleSyncNow = () => {
     if (queuedCount > 0) {
-      setActionMessage(`Synced ${queuedCount} offline attestations to municipal central database.`);
+      setActionMessage(`Cleared ${queuedCount} simulated queued items. Nothing was uploaded.`);
       setQueuedCount(0);
     }
   };
@@ -156,10 +125,10 @@ export default function FieldAntiGhostWorkPage() {
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-white">
-            Technician Verification & Sign-off PWA
+            Technician workflow simulator
           </h1>
           <p className="text-xs sm:text-sm text-slate-300 font-light">
-            Simulate work-order progression and geofence checks. Use independent evidence review for contractor claims.
+            Synthetic work orders, location checks and stage progression. No real GPS, evidence upload, ledger write or payment authorisation occurs.
           </p>
           <Link href="/pilot-evidence#contractor-claims" className="inline-flex min-h-11 items-center text-sm font-semibold text-cyan-200 underline">Open contractor claim checklist</Link>
         </div>

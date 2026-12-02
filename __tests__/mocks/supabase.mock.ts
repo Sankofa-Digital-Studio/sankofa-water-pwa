@@ -1,3 +1,4 @@
+import { jest } from '@jest/globals';
 /**
  * Comprehensive Supabase Client Mock for Jest Tests.
  * Implements chainable query builder pattern (.from().select().eq().order().single().rpc())
@@ -56,7 +57,7 @@ export const mockQueryBuilder = {
       error: currentState.error,
     })
   ),
-  then: jest.fn().mockImplementation((resolve) =>
+  then: jest.fn((resolve: (value: {data: unknown; error: unknown; count: number | null}) => unknown) =>
     resolve({
       data: currentState.data,
       error: currentState.error,
@@ -78,11 +79,11 @@ export const mockAuth = {
       error: null,
     })
   ),
-  signInWithOtp: jest.fn().mockResolvedValue({ data: {}, error: null }),
-  signOut: jest.fn().mockResolvedValue({ error: null }),
+  signInWithOtp: jest.fn(async () => ({ data: {}, error: null })),
+  signOut: jest.fn(async () => ({ error: null })),
 };
 
-export const mockRpc = jest.fn().mockImplementation((fnName: string, args?: any) => {
+export const mockRpc = jest.fn((fnName: string, args?: unknown) => {
   const customData = currentState.rpcData[fnName];
   const customError = currentState.rpcError[fnName];
 

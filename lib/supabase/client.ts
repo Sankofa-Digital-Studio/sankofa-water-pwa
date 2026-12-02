@@ -1,4 +1,5 @@
 import { createBrowserClient as createBrowserSupabaseClient } from '@supabase/ssr'
+import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@/types/supabase.types'
 
 /**
@@ -13,5 +14,5 @@ export function createBrowserClient() {
     throw new Error('Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY')
   }
 
-  return createBrowserSupabaseClient<Database>(supabaseUrl, supabaseAnonKey)
+  return createBrowserSupabaseClient<Database>(supabaseUrl, supabaseAnonKey) as unknown as SupabaseClient<Database>
 }

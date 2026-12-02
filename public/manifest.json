@@ -1,9 +1,9 @@
 {
   "name": "Sankofa Water",
   "short_name": "Sankofa",
-  "description": "Real-time water infrastructure monitoring for the Matjhabeng Local Municipality",
+  "description": "Explore a proposed municipal water leak detection and repair tracking pilot.",
   "id": "/",
-  "start_url": "/dashboard",
+  "start_url": "/",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#020617",
@@ -11,7 +11,10 @@
   "lang": "en-ZA",
   "dir": "ltr",
   "scope": "/",
-  "categories": ["utilities", "productivity"],
+  "categories": [
+    "utilities",
+    "productivity"
+  ],
   "icons": [
     {
       "src": "/icons/icon-16x16.png",
@@ -88,34 +91,16 @@
   ],
   "shortcuts": [
     {
-      "name": "Dashboard",
-      "short_name": "Dashboard",
-      "description": "View live sensor dashboard",
-      "url": "/dashboard",
-      "icons": [{ "src": "/icons/shortcut-dashboard.png", "sizes": "96x96" }]
+      "name": "Try an example",
+      "short_name": "Try it",
+      "url": "/try",
+      "description": "Follow a fictional burst pipe repair"
     },
     {
-      "name": "Alerts",
-      "short_name": "Alerts",
-      "description": "View active alerts",
-      "url": "/protected/alerts",
-      "icons": [{ "src": "/icons/shortcut-alerts.png", "sizes": "96x96" }]
-    }
-  ],
-  "screenshots": [
-    {
-      "src": "/screenshots/desktop-dashboard.png",
-      "sizes": "1280x720",
-      "type": "image/png",
-      "form_factor": "wide",
-      "label": "Dashboard on desktop"
-    },
-    {
-      "src": "/screenshots/mobile-dashboard.png",
-      "sizes": "390x844",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "Dashboard on mobile"
+      "name": "Give feedback",
+      "short_name": "Feedback",
+      "url": "/critic",
+      "description": "Evaluate the demonstration"
     }
   ],
   "prefer_related_applications": false,

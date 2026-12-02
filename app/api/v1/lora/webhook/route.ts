@@ -3,6 +3,10 @@ import { createAdminClient } from '@/lib/supabase/server';
 import { verifyChirpstackHmac } from '@/lib/utils/hmac.utils';
 import { cbarToBar, isHammerEvent } from '@/lib/utils/pressure.utils';
 
+function numeric(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
+}
+
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {
@@ -39,9 +43,11 @@ export async function POST(req: NextRequest) {
     // 2. Parse decoded payload
     // Expected format: JSON with { node_id, peak_cbar, delta_cbar, battery_mv }
     // Or Chirpstack v4 uplink payload containing data / object
-    let parsedBody: any;
+    let parsedBody: Record<string, unknown>;
     try {
-      parsedBody = JSON.parse(rawBody);
+      const decoded: unknown = JSON.parse(rawBody);
+      if (!decoded || typeof decoded !== 'object' || Array.isArray(decoded)) throw new Error('Expected object');
+      parsedBody = decoded as Record<string, unknown>;
     } catch {
       return NextResponse.json(
         { error: 'Payload is not valid JSON', code: 'MALFORMED_JSON' },
@@ -50,14 +56,14 @@ export async function POST(req: NextRequest) {
     }
 
     // Support direct 8-byte decoded properties or nested chirpstack data
-    let nodeId: number = parsedBody.node_id ?? parsedBody.nodeId;
-    let peakCbar: number = parsedBody.peak_cbar ?? parsedBody.peakCbar;
-    let deltaCbar: number = parsedBody.delta_cbar ?? parsedBody.deltaCbar;
-    let batteryMv: number = parsedBody.battery_mv ?? parsedBody.batteryMv;
-    let rssiDbm: number = parsedBody.rssi_dbm ?? parsedBody.rssi ?? -85;
+    let nodeId = numeric(parsedBody.node_id ?? parsedBody.nodeId);
+    let peakCbar = numeric(parsedBody.peak_cbar ?? parsedBody.peakCbar);
+    let deltaCbar = numeric(parsedBody.delta_cbar ?? parsedBody.deltaCbar);
+    let batteryMv = numeric(parsedBody.battery_mv ?? parsedBody.batteryMv);
+    const rssiDbm = numeric(parsedBody.rssi_dbm ?? parsedBody.rssi) ?? -85;
 
     // Handle base64 encoded raw 8-byte payload if passed via Chirpstack data field
-    if ((nodeId === undefined || peakCbar === undefined) && parsedBody.data) {
+    if ((nodeId === undefined || peakCbar === undefined) && typeof parsedBody.data === 'string') {
       try {
         const buf = Buffer.from(parsedBody.data, 'base64');
         if (buf.length >= 8) {
@@ -89,13 +95,14 @@ export async function POST(req: NextRequest) {
     const supabase = createAdminClient();
 
     // Query node information to obtain ward_id and baseline
-    const { data: nodeData, error: nodeErr } = await (supabase
-      .from('telemetry_nodes') as any)
+    const { data: nodeData, error: nodeErr } = await supabase
+      .from('telemetry_nodes')
       .select('id, ward_id, baseline_bar')
       .eq('id', nodeId)
       .maybeSingle();
 
-    const wardId = (nodeData as any)?.ward_id ?? 3; // Default to Ward 3 if node record not yet seeded
+    if (nodeErr) throw new Error(nodeErr.message);
+    const wardId = nodeData?.ward_id ?? 3; // Default to Ward 3 if node record not yet seeded
 
     // Update current_bar, battery_mv, status on telemetry_nodes
     const nodeStatus = isHammer
@@ -104,8 +111,8 @@ export async function POST(req: NextRequest) {
       ? 'DEPRESSURIZED'
       : 'NOMINAL';
 
-    await (supabase
-      .from('telemetry_nodes') as any)
+    await supabase
+      .from('telemetry_nodes')
       .update({
         current_bar: peakBar,
         battery_mv: batteryMv ?? 3600,
@@ -115,7 +122,7 @@ export async function POST(req: NextRequest) {
 
     // Insert into pressure_logs
     const sparklineSample = [peakBar];
-    const { error: logErr } = await (supabase.from('pressure_logs') as any).insert({
+    const { error: logErr } = await supabase.from('pressure_logs').insert({
       node_id: nodeId,
       ward_id: wardId,
       peak_pressure_bar: peakBar,
@@ -133,7 +140,7 @@ export async function POST(req: NextRequest) {
     // 4. Call evaluate_ward_emergency RPC
     let isEmergency = false;
     try {
-      const { data: rpcData, error: rpcErr } = await (supabase as any).rpc(
+      const { data: rpcData, error: rpcErr } = await supabase.rpc(
         'evaluate_ward_emergency',
         {
           target_ward: wardId,
@@ -144,8 +151,8 @@ export async function POST(req: NextRequest) {
       if (!rpcErr && rpcData === true) {
         isEmergency = true;
       }
-    } catch (e: any) {
-      console.warn('RPC evaluate_ward_emergency call non-fatal warning:', e.message);
+    } catch (e: unknown) {
+      console.warn('RPC evaluate_ward_emergency call non-fatal warning:', e instanceof Error ? e.message : String(e));
     }
 
     // 5. If emergency triggered, dispatch WhatsApp alert to opted-in ward subscribers
@@ -171,8 +178,8 @@ export async function POST(req: NextRequest) {
             messageText: alertMsg,
           }),
         });
-      } catch (e: any) {
-        console.error('Failed to trigger internal WhatsApp dispatch:', e.message);
+      } catch (e: unknown) {
+        console.error('Failed to trigger internal WhatsApp dispatch:', e instanceof Error ? e.message : String(e));
       }
     }
 
@@ -187,10 +194,10 @@ export async function POST(req: NextRequest) {
       },
       { status: 200 }
     );
-  } catch (err: any) {
+  } catch (err: unknown) {
     return NextResponse.json(
       {
-        error: err.message || 'Error processing LoRaWAN webhook',
+        error: err instanceof Error ? err.message : 'Error processing LoRaWAN webhook',
         code: 'WEBHOOK_INTERNAL_ERROR',
       },
       { status: 500 }

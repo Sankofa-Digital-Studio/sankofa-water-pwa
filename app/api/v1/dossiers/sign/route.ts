@@ -1,13 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createAdminClient } from '@/lib/supabase/server';
+import { createServerClient, createAdminClient } from '@/lib/supabase/server';
 import { hashIp, generateRefCode } from '@/lib/utils/hmac.utils';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {
+  if(process.env.VERCEL_ENV==='preview')return NextResponse.json({error:'Draft signing is disabled in evaluation'},{status:403});
   try {
+    const auth=await createServerClient();
+    const {data:{user},error:authError}=await auth.auth.getUser();
+    if(authError||!user)return NextResponse.json({error:'Authentication required'},{status:401});
+    if(!['admin','supervisor','cfo'].includes(String(user.app_metadata?.role??'')))return NextResponse.json({error:'Not authorised to sign dossiers'},{status:403});
     const body = await req.json();
-    const { dossierCode, signatoryName, signatoryRole } = body;
+    const { dossierCode, signatoryName } = body;
+    const signatoryRole = body.signatoryRole ?? body.signatoryTitle;
 
     // Validate mandatory fields
     if (!signatoryName || typeof signatoryName !== 'string' || signatoryName.trim().length === 0) {
@@ -44,7 +50,7 @@ export async function POST(req: NextRequest) {
 
     // Persist signature to dossier_signatures using service role Supabase client
     const supabase = createAdminClient();
-    const { data, error } = await (supabase.from('dossier_signatures') as any)
+    const { data, error } = await supabase.from('dossier_signatures')
       .insert({
         dossier_code: dossierCode.trim().toUpperCase(),
         signatory_name: signatoryName.trim(),
@@ -80,10 +86,10 @@ export async function POST(req: NextRequest) {
       },
       { status: 201 }
     );
-  } catch (err: any) {
+  } catch (err: unknown) {
     return NextResponse.json(
       {
-        error: err.message || 'An unexpected error occurred while signing dossier',
+        error: err instanceof Error ? err.message : 'An unexpected error occurred while signing dossier',
         code: 'SIGN_DOSSIER_INTERNAL_ERROR',
       },
       { status: 500 }
