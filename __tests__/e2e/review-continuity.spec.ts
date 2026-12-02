@@ -23,17 +23,18 @@ test('specialist dossiers can be inspected without signing',async({page})=>{
  await expect(page.getByTestId('signature-block')).toHaveCount(0);
 });
 
-test('engineering acceptance panels support ordered navigation', async ({ page }) => {
+test('engineering acceptance panels support keyboard navigation with reduced motion', async ({ page }) => {
+ await page.emulateMedia({ reducedMotion: 'reduce' });
  await page.goto('/architecture#engineering-validation');
  const first = page.getByRole('button', { name: 'Hydraulic transient risk', exact: true });
  const second = page.getByRole('button', { name: 'Acoustic detection and localisation', exact: true });
  await expect(first).toHaveAttribute('aria-expanded', 'true');
  await expect(second).toHaveAttribute('aria-expanded', 'false');
- await page.getByRole('button', { name: /Next · Acoustic detection/ }).click();
+ await page.getByRole('button', { name: /Next · Acoustic detection/ }).press('Enter');
  await expect(first).toHaveAttribute('aria-expanded', 'false');
  await expect(second).toBeFocused();
  await expect(second).toHaveAttribute('aria-expanded', 'true');
- await page.getByRole('button', { name: /Previous · Hydraulic transient/ }).click();
+ await page.getByRole('button', { name: /Previous · Hydraulic transient/ }).press('Enter');
  await expect(first).toBeFocused();
  await expect(first).toHaveAttribute('aria-expanded', 'true');
  await first.click();
