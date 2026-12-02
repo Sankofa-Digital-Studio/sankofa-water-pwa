@@ -39,3 +39,53 @@ test('engineering acceptance panels support ordered navigation', async ({ page }
  await first.click();
  await expect(first).toHaveAttribute('aria-expanded', 'false');
 });
+
+test('public evaluation pages reflow at 320 CSS pixels', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  const routes = [
+    ['/try', 'Try a burst pipe example'],
+    ['/architecture', 'Engineering validation & acceptance'],
+    ['/map', 'Try different water pressure warnings'],
+    ['/dashboard', 'What could the system cost and save?'],
+  ] as const;
+  for (const [path, heading] of routes) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
+    await expect.poll(
+      () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+      { message: path + ' must fit the viewport' },
+    ).toBeLessThanOrEqual(1);
+  }
+});
+
+test('a loaded walkthrough preserves the booking during a connection loss and the register recovers', async ({ page, context }) => {
+  await page.goto('/try');
+  await page.getByLabel('Investigate the warning').check();
+  await page.getByRole('button', { name: 'Continue to crew dispatch' }).click();
+  await page.getByRole('button', { name: 'Book demo crew' }).click();
+  const jobLink = page.getByRole('link', { name: /Track DEMO-JOB-/ });
+  await expect(jobLink).toBeVisible();
+  const jobId = (await jobLink.getAttribute('href'))?.split('#')[1];
+  if (!jobId) throw new Error('The demo booking is missing a job ID.');
+
+  await context.setOffline(true);
+  try {
+    await page.getByRole('button', { name: 'Continue to repair evidence' }).click();
+    const slider = page.getByRole('slider', { name: 'Simulated distance' });
+    await slider.press('Home');
+    await expect(page.getByText('Close enough in this example. You can record evidence.', { exact: true })).toBeVisible();
+    const proof = page.getByRole('checkbox', { name: 'Photo of the exposed damaged pipe' });
+    await proof.check();
+    await page.getByRole('button', { name: 'Detailed view', exact: true }).click();
+    await expect(proof).toBeChecked();
+    await expect(page.getByRole('button', { name: 'Send to supervisor' })).toBeDisabled();
+  } finally {
+    await context.setOffline(false);
+  }
+
+  await page.goto('/dashboard');
+  const job = page.getByRole('article').filter({ has: page.getByRole('heading', { name: jobId, exact: true }) });
+  await expect(job.getByText('Crew and equipment booked', { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(job.getByText('Crew and equipment booked', { exact: true })).toBeVisible();
+});
