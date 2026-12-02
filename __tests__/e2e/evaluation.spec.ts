@@ -15,6 +15,7 @@ test('first-time visitor follows one clear journey and exports feedback', async 
  await page.getByRole('button',{name:'Book demo crew'}).click();
  const jobLink = page.getByRole('link', {name:/Track DEMO-JOB-/});
  const jobId = (await jobLink.getAttribute('href'))?.split('#')[1];
+ if (!jobId) throw new Error('The booked job has no dashboard link.');
  expect(jobId).toMatch(/^DEMO-JOB-/);
  await page.getByRole('button',{name:'Continue to repair evidence'}).click();
  await expect(page.getByRole('button',{name:'Send to supervisor'})).toBeDisabled();
