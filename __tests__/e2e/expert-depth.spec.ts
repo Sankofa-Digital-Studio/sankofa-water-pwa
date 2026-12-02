@@ -18,7 +18,10 @@ test('CFO details remain optional and inherit simple assumptions',async({page})=
 test('technical detail is optional in guided example',async({page})=>{
  await page.goto('/try');
  await expect(page.getByText(/Pressure transducers and time-aligned readings/)).not.toBeVisible();
- await page.getByText('How this would work technically',{exact:true}).click();
+ const disclosure=page.getByRole('button',{name:'How this would work technically',exact:true});
+ await expect(disclosure).toHaveAttribute('aria-expanded','false');
+ await disclosure.click();
+ await expect(disclosure).toHaveAttribute('aria-expanded','true');
  await expect(page.getByRole('link',{name:'Explore the network scenarios'})).toBeVisible();
 });
 
