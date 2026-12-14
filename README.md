@@ -27,6 +27,10 @@ On macOS or Linux, use `cp .env.example .env.local` for the copy step. Open [loc
 
 For database-backed flows, use a dedicated development Supabase project with PostGIS. Apply the [migrations](supabase/migrations/) in numeric order, then load [the seed file](supabase/seed.sql) if you need sample data. Set the Supabase URL and keys in `.env.local` using [.env.example](.env.example) as a reference. Configure ChirpStack and WhatsApp credentials only for integration testing. Keep service-role keys and integration secrets server-side.
 
+## Stakeholder presentation
+
+Open  /stakeholder-demo.html  on the review deployment for fictional municipal, business-property and industrial scenarios. Save both HTML files together to run the presentation offline. Follow the [meeting guide](docs/stakeholder-meeting.md) for each audience.
+
 ## Independent evaluation
 
 After a verified preview is available, open `/critic` without an account. Complete the synthetic field evidence exercise, try the map and economics, inspect the pilot evidence worksheet, and export an independent evaluation JSON. Do not enter sensitive data; the evaluation is a demonstration, not a municipal deployment or procurement approval.

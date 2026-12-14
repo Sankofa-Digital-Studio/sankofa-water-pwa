@@ -19,3 +19,7 @@ This is a synthetic product evaluation, not an authorized municipal deployment. 
 - Obtain independent evaluator feedback, including failed tasks and severity. Do not substitute internal approval for outside feedback.
 
 The owner must explicitly approve public distribution of a tested preview and any subsequent pilot involving real infrastructure.
+
+## Stakeholder meetings
+
+Use the [meeting guide](stakeholder-meeting.md) and open the stakeholder demo at /stakeholder-demo.html. The scenarios use fictional data. A mine or industrial meeting is for discovery with site operations, maintenance and safety staff.
