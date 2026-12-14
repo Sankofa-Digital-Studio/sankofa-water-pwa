@@ -124,7 +124,7 @@ export async function POST(req: NextRequest) {
     }
 
     // 3. Log dispatch event to alert_dispatch_log
-    const { error: logError } = await (supabase.from('alert_dispatch_log') as any).insert({
+    const { error: logError } = await supabase.from('alert_dispatch_log').insert({
       ward_id: wardId,
       alert_type: alertType || 'GENERAL',
       message_text: messageText,
@@ -148,10 +148,10 @@ export async function POST(req: NextRequest) {
       },
       { status: 200 }
     );
-  } catch (err: any) {
+  } catch (err: unknown) {
     return NextResponse.json(
       {
-        error: err.message || 'Internal error in WhatsApp alert dispatch',
+        error: err instanceof Error ? err.message : 'Internal error in WhatsApp alert dispatch',
         code: 'ALERT_DISPATCH_ERROR',
       },
       { status: 500 }

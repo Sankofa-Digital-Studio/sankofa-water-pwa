@@ -1,4 +1,5 @@
 import { createServerClient as createServerSupabaseClient, type CookieOptions } from '@supabase/ssr'
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 import type { Database } from '@/types/supabase.types'
 
@@ -20,7 +21,7 @@ export async function createServerClient() {
       getAll() {
         return cookieStore.getAll()
       },
-      setAll(cookiesToSet) {
+      setAll(cookiesToSet: { name: string; value: string; options: CookieOptions }[]) {
         try {
           cookiesToSet.forEach(({ name, value, options }) => {
             cookieStore.set(name, value, options)
@@ -31,7 +32,7 @@ export async function createServerClient() {
         }
       },
     },
-  })
+  }) as unknown as SupabaseClient<Database>
 }
 
 /**
@@ -46,12 +47,5 @@ export function createAdminClient() {
     throw new Error('Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY')
   }
 
-  return createServerSupabaseClient<Database>(supabaseUrl, serviceRoleKey, {
-    cookies: {
-      getAll() {
-        return []
-      },
-      setAll() {},
-    },
-  })
+  return createClient<Database>(supabaseUrl, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } })
 }

@@ -70,6 +70,8 @@ export async function getTicketById(id: string): Promise<TicketWithCompletions |
     throw new Error(`Failed to fetch ticket ${id}: ${ticketError.message}`)
   }
 
+  if (!ticket) return null
+
   const { data: completions, error: compError } = await supabase
     .from('ticket_stage_completions')
     .select('*')
@@ -141,7 +143,7 @@ export async function advanceTicketStage(
   const supabase = await createServerClient()
 
   // 1. Perform PostGIS RPC geofence check
-  const { data: rpcResult, error: rpcError } = await (supabase.rpc as any)(
+  const { data: rpcResult, error: rpcError } = await supabase.rpc(
     'validate_stage_geofence',
     {
       p_ticket_id: ticketId,
@@ -182,8 +184,8 @@ export async function advanceTicketStage(
     .select('*')
     .single()
 
-  if (compInsertError) {
-    throw new Error(`Failed to record stage completion: ${compInsertError.message}`)
+  if (compInsertError || !completion) {
+    throw new Error(`Failed to record stage completion: ${compInsertError?.message ?? 'Missing completion'}`)
   }
 
   // 3. Advance ticket status according to completed stage
@@ -201,8 +203,8 @@ export async function advanceTicketStage(
     .select('*')
     .single()
 
-  if (ticketUpdateError) {
-    throw new Error(`Failed to update ticket status: ${ticketUpdateError.message}`)
+  if (ticketUpdateError || !updatedTicket) {
+    throw new Error(`Failed to update ticket status: ${ticketUpdateError?.message ?? 'Missing ticket'}`)
   }
 
   return {

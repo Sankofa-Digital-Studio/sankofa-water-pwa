@@ -19,5 +19,5 @@ const statusConfig: Record<
 
 export function NodeStatusBadge({ status, className }: NodeStatusBadgeProps) {
   const cfg = statusConfig[status];
-  return <Badge variant={cfg.variant} className={className}>{cfg.label}</Badge>;
+  return <Badge variant={cfg.variant} className={className ?? ''}>{cfg.label}</Badge>;
 }

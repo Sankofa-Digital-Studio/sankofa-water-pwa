@@ -1,5 +1,5 @@
 import { createServerClient } from '@/lib/supabase/server'
-import type { Database, TelemetryNodeRow, PressureLogRow, NodeStatus } from '@/types/supabase.types'
+import type { TelemetryNodeUpdate, TelemetryNodeRow, PressureLogRow, NodeStatus } from '@/types/supabase.types'
 
 /**
  * Retrieves all telemetry nodes ordered by ID.
@@ -74,7 +74,7 @@ export async function updateNodePressure(
   const isHammer = status === 'HAMMER_SURGE' || currentBar >= 4.5
 
   // Update telemetry node
-  const updatePayload: Record<string, unknown> = {
+  const updatePayload: TelemetryNodeUpdate = {
     current_bar: currentBar,
   }
   if (status) updatePayload.status = status

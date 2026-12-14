@@ -70,7 +70,7 @@ export default function SlaPortalPage() {
 
   const handleAuditClick = (kpiCode: string) => {
     setAuditNotice(
-      `Discrepancy Audit Triggered for ${kpiCode}: Requesting cross-examination of municipal SCADA logs against citizen IoT telemetry under Section 32 of PAIA.`
+      `Example discrepancy selected for ${kpiCode}. In a real trial, a reviewer would compare the underlying records. No audit request has been sent.`
     );
   };
 
@@ -80,18 +80,17 @@ export default function SlaPortalPage() {
       <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl space-y-2">
         <div className="flex items-center gap-2">
           <span className="font-mono text-xs font-bold uppercase tracking-wider text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 px-2.5 py-0.5 rounded">
-            Civic Oversight & SDBIP Audit
+            Illustrative service monitoring
           </span>
           <span className="text-xs text-slate-400 font-mono">
-            MFMA Sec 53 Reconciliation
+            Example data only
           </span>
         </div>
         <h1 className="text-2xl sm:text-3xl font-black text-white">
-          Municipal Service Level Agreement (SLA) Portal
+          Example council service report
         </h1>
         <p className="text-xs sm:text-sm text-slate-300 font-light max-w-3xl">
-          Independent cross-verification between Matjhabeng municipal reported performance indicators 
-          and IoT sensor telemetry verified by local citizens.
+          These fictional figures show how a council could compare service targets and evidence. They are not actual municipal reports, citizen verification or water quality results.
         </p>
       </div>
 
@@ -106,7 +105,7 @@ export default function SlaPortalPage() {
       <div className="space-y-4">
         <h2 className="text-lg font-bold text-white flex items-center gap-2">
           <ShieldCheck size={18} className="text-cyan-400" />
-          <span>Service Delivery & Budget Implementation Plan (SDBIP) Audit</span>
+          <span>Example service targets and results</span>
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -128,7 +127,7 @@ export default function SlaPortalPage() {
       <div className="space-y-4 pt-4">
         <h2 className="text-lg font-bold text-white flex items-center gap-2">
           <Users size={18} className="text-purple-400" />
-          <span>Community Water Petitions & Infrastructure Demands</span>
+          <span>Example community requests</span>
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

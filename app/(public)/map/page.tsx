@@ -55,6 +55,7 @@ export default function GisCommandCenterPage() {
     INITIAL_NODES.map((n) => (n.id === '101' ? { ...n, ward: 31 } : n))
   );
 
+  const [resolveCrowding, setResolveCrowding] = useState(false);
   const [selectedNodeId, setSelectedNodeId] = useState<string>('101');
   const [mapLayers, setMapLayers] = useState<MapLayer>(INITIAL_LAYERS);
   const [activeScenario, setActiveScenario] = useState<string | null>(null);
@@ -128,7 +129,7 @@ export default function GisCommandCenterPage() {
     setWhatsappLogs((prev) => [newLog, ...prev.slice(0, 9)]);
   };
 
-  // Scenario 2: Test 1-Node Irrigation (Filtered False Alarm)
+  // Scenario 2: Test 1-Node Irrigation (garden watering) (Filtered False Alarm)
   const handleSimulateIrrigation = () => {
     setActiveScenario('irrigation');
     setSelectedNodeId('104');
@@ -164,7 +165,7 @@ export default function GisCommandCenterPage() {
     setWhatsappLogs((prev) => [newLog, ...prev.slice(0, 9)]);
   };
 
-  // Scenario 3: Correlated 3-Node Burst
+  // Scenario 3: Correlated 3-Node Burst (possible broken pipe)
   const handleSimulateBurst = () => {
     setActiveScenario('burst');
     setSelectedNodeId('102');
@@ -207,7 +208,7 @@ export default function GisCommandCenterPage() {
       ward_id: 31,
       alert_type: 'META_WA_DISPATCHED',
       message_text:
-        'EMERGENCY RUPTURE DETECTED: 3-Node spatial correlation verified major main break near Koppie Alleen. Field crew dispatched via Anti-Ghost-Work PWA.',
+        'EXAMPLE: Three sensors indicate a possible pipe break near Koppie Alleen. A real operator would need to check the alert and arrange a crew visit.',
       dispatched_at: new Date().toISOString(),
       recipients_count: 512,
       whatsapp_message_id: `wam_burst_${Math.floor(100000 + Math.random() * 900000)}_za`,
@@ -234,16 +235,16 @@ export default function GisCommandCenterPage() {
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
+            <span className="w-2.5 h-2.5 rounded-full bg-cyan-400" />
             <span className="font-mono text-xs uppercase font-bold text-amber-400 tracking-wider">
               Network incident simulator
             </span>
           </div>
           <h1 className="text-xl sm:text-2xl font-black text-white">
-            Matjhabeng Reticulation Spatial Simulator
+            Try different water pressure warnings
           </h1>
           <p className="text-xs text-slate-400 font-light">
-            Interactive acoustic wavefront TDOA, CAD reticulation overlay, and Meta WhatsApp civic debounce engine.
+            This example map shows how sensors might flag a possible burst or distinguish a local water draw. Choose a scenario to see what changes. No actual alerts are sent.
           </p>
         </div>
 
@@ -256,7 +257,7 @@ export default function GisCommandCenterPage() {
             className="text-xs font-bold font-mono"
           >
             <Zap size={14} className="text-amber-400 mr-1" />
-            Simulate 11.8 Bar
+            Simulate 11.8 Bar (pressure spike)
           </Button>
 
           <Button
@@ -308,9 +309,27 @@ export default function GisCommandCenterPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Column: GIS Map Canvas + Layer Controls (8 cols) */}
         <div className="lg:col-span-8 space-y-4">
+          <div className="space-y-2 rounded-xl border border-slate-700 bg-slate-900 p-4">
+            <Button type="button" variant="secondary" size="sm" aria-pressed={resolveCrowding} aria-controls="map-sensor-picker" onClick={() => setResolveCrowding(value => !value)} className="min-h-11">
+              {resolveCrowding ? 'Show all map labels' : 'Resolve overlapping sensors'}
+            </Button>
+            <p className="text-sm text-slate-300">
+              {resolveCrowding
+                ? 'Only the selected sensor is labelled on the map. Choose any sensor below to inspect it at its original location.'
+                : 'If sensors overlap, resolve the display to see one map label at a time and select sensors from a list.'}
+            </p>
+            <div id="map-sensor-picker" hidden={!resolveCrowding || !mapLayers.loraNodes}>
+              <label htmlFor="select-map-node" className="block text-sm font-semibold text-slate-100">Select a sensor</label>
+              <select id="select-map-node" className="mt-1 min-h-11 w-full rounded-lg border border-slate-600 bg-slate-950 px-2 text-sm" value={selectedNodeId} onChange={event => setSelectedNodeId(event.target.value)}>
+                {nodes.map(node => <option key={node.id} value={node.id}>{node.name} · Ward {node.ward}</option>)}
+              </select>
+            </div>
+            {resolveCrowding && !mapLayers.loraNodes && <p className="text-sm text-slate-400">Turn on the LoRa node layer to select a sensor.</p>}
+          </div>
           <MapCanvas
             nodes={nodes}
             selectedNodeId={selectedNodeId}
+            focusSelectedNode={resolveCrowding}
             tdoaAlert={tdoaAlert}
             mapLayers={mapLayers}
             activeScenario={activeScenario || undefined}
@@ -329,7 +348,7 @@ export default function GisCommandCenterPage() {
                 Selected Transducer
               </span>
               <span className="text-[11px] font-mono text-amber-400">
-                Click any pin on map
+                {resolveCrowding ? 'Use the sensor list' : 'Click any pin on map'}
               </span>
             </div>
             {selectedNode && (

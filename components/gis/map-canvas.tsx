@@ -9,6 +9,7 @@ export interface MapCanvasProps {
   tdoaAlert?: TdoaAlert | null | undefined;
   mapLayers: MapLayer;
   activeScenario?: string | undefined;
+  focusSelectedNode?: boolean;
   onNodeClick?: ((nodeId: string) => void) | undefined;
   className?: string | undefined;
 }
@@ -43,6 +44,7 @@ export function MapCanvas({
   tdoaAlert,
   mapLayers,
   activeScenario,
+  focusSelectedNode = false,
   onNodeClick,
   className = '',
 }: MapCanvasProps) {
@@ -82,7 +84,7 @@ export function MapCanvas({
     const lines: Array<{ x1: number; y1: number; x2: number; y2: number; id: string; material: string }> = [];
 
     // Pre-defined pipe segments connecting Welkom nodes logically
-    const pairs = [
+    const pairs: [string, string][] = [
       ['101', '102'],
       ['102', '103'],
       ['103', '104'],
@@ -330,6 +332,7 @@ export function MapCanvas({
                   key={node.id}
                   onClick={() => onNodeClick?.(node.id)}
                   className="cursor-pointer group"
+                  opacity={focusSelectedNode && !isSelected ? 0.35 : 1}
                   transform={`translate(${node.svgX}, ${node.svgY})`}
                 >
                   {/* Pulse ring for surge / depressurized */}
@@ -365,8 +368,8 @@ export function MapCanvas({
                   />
                   <circle r="3" fill={nodeColor} />
 
-                  {/* Node Label Card */}
-                  <g transform="translate(12, -10)" className="pointer-events-none">
+                  {(!focusSelectedNode || isSelected) && (
+                  <g transform={node.svgX > 860 ? 'translate(-88, -10)' : 'translate(12, -10)'} className="pointer-events-none">
                     <rect
                       x="0"
                       y="-4"
@@ -385,6 +388,7 @@ export function MapCanvas({
                       {currentBar.toFixed(1)}b
                     </text>
                   </g>
+                  )}
                 </g>
               );
             })}

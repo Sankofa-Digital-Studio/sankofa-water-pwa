@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('records a district baseline, saves it and exports the worksheet', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('link', { name: 'More details' }).click();
   await page.getByRole('link', { name: 'Open pilot evidence worksheet' }).click();
   await expect(page.getByRole('heading', { name: 'Pilot evidence worksheet' })).toBeVisible();
 

@@ -9,7 +9,7 @@ test.describe('GIS Command Center Simulation (gis-simulation.spec.ts)', () => {
 
     // Verify Node 101 status is updated to HAMMER_SURGE
     const nodeStatus = page.locator('[data-testid="node-status-101"]');
-    await expect(nodeStatus).toHaveText('HAMMER_SURGE');
+    await expect(nodeStatus).toHaveText('Hammer Surge');
 
     // Verify Meta WhatsApp Cloud dispatch log entry
     const waLog = page.locator('[data-testid="whatsapp-log"]');
@@ -36,17 +36,35 @@ test.describe('GIS Command Center Simulation (gis-simulation.spec.ts)', () => {
     await page.click('button:has-text("Simulate 11.8 Bar")');
 
     const wardLock = page.locator('[data-testid="ward-lock-31"]');
-    await expect(wardLock).toBeVisible();
+    await expect(wardLock).toContainText('Alert Cooldown Lock');
+    await expect(wardLock).toHaveAttribute('data-expires-at', /^\d+$/);
 
     // Verify wardLock stores numeric expiresAt timestamp, not a string (Fix for critic loop bug)
     const lockExpiresAt = await page.evaluate(() => {
       const lockElement = document.querySelector('[data-testid="ward-lock-31"]');
       if (!lockElement) return null;
       const attr = lockElement.getAttribute('data-expires-at');
-      return attr ? Number(attr) : Date.now() + 4 * 3600 * 1000;
+      return attr ? Number(attr) : null;
     });
 
     expect(typeof lockExpiresAt).toBe('number');
     expect(lockExpiresAt).toBeGreaterThan(Date.now());
+    expect(lockExpiresAt).toBeLessThanOrEqual(Date.now() + 4 * 3600 * 1000);
   });
+});
+
+test('overlapping labels can be resolved without moving map sensors', async ({ page }) => {
+  await page.goto('/map');
+  const pins = page.locator('#layer-lora-nodes > g');
+  await expect(pins).toHaveCount(10);
+  const pin = pins.nth(1);
+  const position = await pin.getAttribute('transform');
+  await page.getByRole('button', { name: 'Resolve overlapping sensors' }).click();
+  await expect(page.locator('#layer-lora-nodes > g > g')).toHaveCount(1);
+  await page.getByLabel('Select a sensor').selectOption('102');
+  await expect(pin).toHaveAttribute('transform', position!);
+  await expect(pin).toHaveAttribute('opacity', '1');
+  await expect(page.locator('[data-testid="node-status-102"]')).toBeVisible();
+  await page.getByRole('button', { name: 'Show all map labels' }).click();
+  await expect(page.locator('#layer-lora-nodes > g > g')).toHaveCount(10);
 });

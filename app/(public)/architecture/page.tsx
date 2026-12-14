@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { EngineeringValidationAccordion } from '@/components/pilot/engineering-validation-accordion';
 import {
   Cpu,
   Radio,
@@ -19,11 +20,9 @@ import {
   Zap,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { PilotSimulatorCard } from '@/components/pilot/pilot-simulator-card';
-import { TransientBurstWalkthrough } from '@/components/pilot/transient-burst-walkthrough';
 
 export const metadata = {
-  title: 'Architecture Wiki & Hardware Specification | Sankofa Water',
+  title: 'Technical design | Sankofa Water',
   description:
     'Sankofa Digital Matjhabeng Water PWA: 4-Layer Edge-to-Civic Architecture, KiCad DRC Hardware BOM, and NRW Telemetry System.',
 };
@@ -66,7 +65,7 @@ const ARCH_LAYERS = [
     icon: Smartphone,
     color: 'from-emerald-500/20 to-emerald-500/5 text-emerald-400 border-emerald-500/30',
     description:
-      'POPIA Section 69 compliant WhatsApp alerts and tamper-proof GPS-geofenced contractor verification.',
+      'Proposed consent-based notifications and location checks; privacy, security and evidence integrity require validation.',
     highlights: [
       'Automated Meta WhatsApp Cloud API alert dispatch to registered Ward 31 residents',
       'Offline-capable technician PWA with IndexedDB write queuing and automatic background sync',
@@ -83,10 +82,10 @@ const ARCH_LAYERS = [
     description:
       'Proposed non-revenue water recovery accounting, municipal SDBIP KPI tracking, and signed LOI archives.',
     highlights: [
-      'Illustrative recovery model uses R 17.01/kL and assumes 18 prevented bursts',
+      'Financial assumptions are available in Costs & savings.',
       'Municipal SDBIP audit discrepancy flag highlighting gaps between claimed vs verified repairs',
       '5 Formal stakeholder dossiers with digital cryptographic signature block and SHA-256 audit trail',
-      'Clear progression roadmap: MVP-0 (R 150,000 / 40% margin)  Lean DMA (R 1.25M)  Full Municipal (R 5.85M)',
+      'Expand only after the initial pilot meets agreed acceptance criteria.',
     ],
   },
 ];
@@ -133,86 +132,11 @@ const HARDWARE_BOM = [
 export default function ArchitectureWikiPage() {
   return (
     <div className="space-y-12 pb-16">
-      <p className="rounded-xl border border-cyan-900 bg-cyan-950/40 p-4 text-sm text-cyan-100">Proposed architecture and example costs. Hardware, compliance and operating performance require field validation.</p>
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-b from-slate-900 via-slate-900/90 to-slate-950 border border-slate-800 p-8 sm:p-12 shadow-2xl">
-        <div className="absolute top-0 right-0 -mt-12 -mr-12 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 -mb-12 -ml-12 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="relative max-w-4xl space-y-6">
-          {/* Phase Badges */}
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm">
-              Tier 1A model: R 150,000 pilot
-            </span>
-            <span className="px-3 py-1 rounded-full text-xs font-mono text-slate-300 bg-slate-800/80 border border-slate-700">
-              Tier 1B: R 1.25M Lean DMA (35 Nodes)
-            </span>
-            <span className="px-3 py-1 rounded-full text-xs font-mono text-slate-300 bg-slate-800/80 border border-slate-700">
-              Tier 2: R 5.85M Full 36-Ward Citywide
-            </span>
-          </div>
-
-          <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight">
-            Sankofa Digital Matjhabeng Water PWA
-          </h1>
-
-          <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-3xl font-light">
-            An open, low-power IoT and spatial intelligence architecture designed to halt catastrophic
-            water loss in Matjhabeng Local Municipality. Combines sub-GHz edge acoustic wavefront detection,
-            PostGIS spatial burst correlation, POPIA-compliant civic notification, and anti-ghost-work field proof.
-          </p>
-
-          {/* CTA Buttons */}
-          <div className="flex flex-wrap items-center gap-4 pt-2">
-            <Link
-              href="/map"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/20 transition-all hover:gap-3"
-            >
-              <MapPin size={18} />
-              <span>Launch GIS Command Center</span>
-              <ArrowRight size={16} />
-            </Link>
-
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm border border-slate-700 transition-colors"
-            >
-              <TrendingUp size={18} className="text-cyan-400" />
-              <span>Explore NRW Financial ROI</span>
-            </Link>
-
-            <Link
-              href="/dossiers"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 font-semibold text-sm border border-slate-800 transition-colors"
-            >
-              <FileCheck2 size={18} className="text-purple-400" />
-              <span>Review Stakeholder Dossiers</span>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Proverbs Scripture Banner */}
-      <section className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-6 text-center shadow-lg">
-        <div className="max-w-3xl mx-auto space-y-2">
-          <p className="text-amber-300 font-serif text-lg sm:text-xl italic">
-            &ldquo;Be diligent to know the state of your flocks, and look well to your herds; for riches do not endure forever, nor a crown to all generations.&rdquo;
-          </p>
-          <p className="text-amber-400/80 font-mono text-xs uppercase tracking-widest">
-            Proverbs 27:23-24 � Principle of Continuous Asset Stewardship
-          </p>
-        </div>
-      </section>
-
-      {/* Live Supervised Pilot Simulator (Hourglass Methodology) */}
-      <section id="pilot-simulator" className="space-y-4 scroll-mt-24">
-        <PilotSimulatorCard />
-      </section>
-
-      {/* Hydraulic Transient Suppression & Pipeline Loss Recovery Walkthrough */}
-      <section id="transient-recovery-walkthrough" className="space-y-4 scroll-mt-24">
-        <TransientBurstWalkthrough />
-      </section>
+      <header className="space-y-4">
+        <p className="text-sm font-semibold text-cyan-300">Technical reference · Proposed design</p>
+        <h1 className="text-3xl font-bold text-white sm:text-4xl">How the technology would work</h1>
+        <p className="max-w-3xl text-base leading-relaxed text-slate-300">This reference explains the proposed sensors, data processing and repair records. Hardware performance, compliance and costs require independent validation. For a plain-language walkthrough, <Link href="/try" className="text-cyan-200 underline">try the example</Link>.</p>
+      </header>
 
       {/* 4-Layer Architecture Cards */}
       <section className="space-y-6">
@@ -423,30 +347,19 @@ export default function ArchitectureWikiPage() {
         </div>
       </section>
 
-      {/* Bottom Navigation CTA */}
-      <section className="bg-slate-900/60 border border-slate-800 rounded-3xl p-8 text-center space-y-4">
-        <h3 className="text-xl font-bold text-white">
-          Experience the Interactive Municipal Simulator
-        </h3>
-        <p className="text-sm text-slate-300 max-w-xl mx-auto font-light">
-          Trigger real-time 11.8 bar water hammer shockwaves, test irrigation correlation filters,
-          and simulate field crew GPS stage advancements.
-        </p>
-        <div className="flex flex-wrap justify-center gap-3 pt-2">
-          <Link
-            href="/map"
-            className="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition-colors"
-          >
-            Open GIS Command Center
-          </Link>
-          <Link
-            href="/field"
-            className="px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm transition-colors"
-          >
-            Technician Field PWA
-          </Link>
-        </div>
+      <section id="engineering-validation" className="scroll-mt-6 space-y-4 border-t border-slate-700 pt-6">
+        <h2 className="text-2xl font-bold text-white">Engineering validation & acceptance</h2>
+        <p className="text-slate-300">The proposed hardware and software specifications above are design assumptions. The following controls define what an engineering reviewer should challenge before live operation.</p>
+        <EngineeringValidationAccordion items={[
+          {name:'Hydraulic transient risk',body:'Confirm pipe material, class, age, static pressure and engineer-approved transient envelope. Compare high-frequency field traces with a calibrated hydraulic model during planned restart. A sensor snubber protects the measuring element; it does not establish that the main itself is protected.',proof:'Recorded extrema, model error, pump and valve event logs, downstream service recovery and separate return-to-service approval.'},
+          {name:'Acoustic detection and localisation',body:'Validate clock synchronisation, wave speed by pipe material, topology, sensor spacing and sampling fidelity. Test known events and normal water draws; quantify location error and missed and false alerts.',proof:'Ground-truthed incident cohort, error distribution, sensitivity, precision, data completeness and repeatable acceptance thresholds.'},
+          {name:'Edge hardware and communications',body:'Check enclosure and ingress testing, calibration drift, battery duty cycle, power failover, regional radio compliance, gateway coverage, retries and loss of connectivity.',proof:'Bench and field test reports, approved radio configuration, supplier evidence, calibration certificates and measured uptime.'},
+          {name:'Contractor evidence and security',body:'Test GPS uncertainty and spoofing, evidence provenance, role permissions, stage transitions, retry idempotency and offline reconciliation. Keep independent acceptance and payment authority separate.',proof:'Adversarial tests, reconciliation logs, access-control results, verified work samples and documented exception handling.'},
+          {name:'Water balance and performance attribution',body:'Use comparable supply, pressure and demand conditions. Distinguish physical leakage from apparent losses and legitimate consumption. Do not infer prevented bursts or savings solely from sensor alarms.',proof:'Metered baseline, comparison cohort, adjustment method, independent review and actual cost data.'}
+        ]} />
+        <Link href="/pilot-evidence" className="inline-flex min-h-11 items-center text-cyan-200 underline">Inspect the acceptance worksheet</Link>
       </section>
+      <Link href="/explore" className="inline-flex min-h-11 items-center text-cyan-200 underline">Back to more details</Link>
     </div>
   );
 }

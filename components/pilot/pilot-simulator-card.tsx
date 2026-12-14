@@ -63,7 +63,7 @@ const PILOT_STEPS: PilotStep[] = [
     badge: 'TDOA_COINCIDENCE_CONFIRMED',
     badgeVariant: 'depressurized',
     description:
-      'Server-side PostGIS engine calculates acoustic time-difference-of-arrival (TDOA) across water wavefront velocity (1,250 m/s), eliminating false alarms from private irrigation.',
+      'Server-side PostGIS engine calculates acoustic time-difference-of-arrival (TDOA) across water wavefront velocity (1,250 m/s), illustrating how correlation could help screen false alarms.',
     technicalDetails: [
       { label: 'Propagation Velocity', value: '1,250 m/s (AC Pipeline)' },
       { label: 'Time Delta (?t)', value: '18.4 milliseconds' },
@@ -81,7 +81,7 @@ const PILOT_STEPS: PilotStep[] = [
     badge: 'GEOFENCE_VALIDATED',
     badgeVariant: 'nominal',
     description:
-      'Mobile field plumber arrives on scene. Server-side ST_DistanceSphere confirms physical presence within 8.2 meters of acoustic centroid, permanently blocking ghost-work fraud.',
+      'Mobile field plumber arrives on scene. Server-side ST_DistanceSphere confirms physical presence within 8.2 meters of acoustic centroid, providing an illustrative location check, not proof of work.',
     technicalDetails: [
       { label: 'Plumber Mobile GPS', value: '� 3.1m DOP accuracy' },
       { label: 'Geofence Constraint', value: 'ST_DistanceSphere = 15.0m' },
@@ -94,12 +94,12 @@ const PILOT_STEPS: PilotStep[] = [
     phase: 'Hourglass Phase 6: 3-Stage Photographic Proof',
     shortLabel: 'Photo Proof',
     title: 'Excavation, Class 16 Sleeve & Compaction Verification',
-    subtitle: 'Immutable Evidence Ledger for Municipal Audit',
+    subtitle: 'Illustrative evidence register',
     metric: '3 of 3 Stages Completed',
     badge: 'REPAIR_EVIDENCE_SEALED',
     badgeVariant: 'nominal',
     description:
-      'Technician documents each milestone with live WebRTC camera capture. Photos cannot be selected from gallery and are hashed with GPS telemetry.',
+      'Technician documents each milestone with live WebRTC camera capture. This proposed evidence sequence requires field and device validation.',
     technicalDetails: [
       { label: 'Stage 1: Excavation', value: 'Pothole exposed, pipe fracture documented' },
       { label: 'Stage 2: Sleeve Fitting', value: 'Class 16 heavy-duty clamp bolted @ 4.2 bar' },
@@ -111,18 +111,18 @@ const PILOT_STEPS: PilotStep[] = [
     step: 5,
     phase: 'Hourglass Phase 7: Municipal Authorization & Water Saved',
     shortLabel: 'MFMA Voucher',
-    title: 'MFMA Sec 33 Payment Voucher & Recovered Water',
+    title: 'Illustrative supervisor review & modelled water savings',
     subtitle: 'Director of Water Services Digital Authorization',
     metric: '1,680 kL Saved = R 28,576.80',
-    badge: 'VOUCHER_AUTHORIZED',
+    badge: 'SIMULATED_REVIEW',
     badgeVariant: 'nominal',
     description:
-      'Municipal accounting officer reviews tamper-proof audit trail and authorizes disbursement. Water saved is certified against bulk Vaal Central tariffs.',
+      'This example models a supervisor reviewing evidence and estimated water savings. No actual approval, certification or disbursement occurs.',
     technicalDetails: [
       { label: 'Water Saved (Single Event)', value: '1,680 kL (28 kL/h � 60h saved)' },
       { label: 'Bulk Tariff Recovered', value: 'R 28,576.80 (@ R17.01/kL)' },
       { label: 'Civic Transparency', value: 'Published to Public SLA Portal' },
-      { label: 'POPIA Compliance', value: 'Signer IP SHA-256 hashed' },
+      { label: 'Privacy design assumption', value: 'Signer IP SHA-256 hashed' },
     ],
   },
 ];
@@ -185,7 +185,7 @@ export function PilotSimulatorCard() {
               Alert-to-repair simulation
             </h2>
             <p className="text-xs sm:text-sm text-slate-300 font-light mt-1 max-w-3xl leading-relaxed">
-              Demonstrates the complete end-to-end operational cycle that turns undetected subterranean water loss into verified MFMA expenditure reconciliation.
+              Illustrates a proposed alert-to-repair workflow. No real dispatch, field verification, water saving or payment is performed.
             </p>
           </div>
 
@@ -201,7 +201,7 @@ export function PilotSimulatorCard() {
               Reset Demo
             </Button>
             <span className="text-xs font-mono px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-bold">
-              Readiness: 9/10 Validated
+              Simulation only
             </span>
           </div>
         </div>

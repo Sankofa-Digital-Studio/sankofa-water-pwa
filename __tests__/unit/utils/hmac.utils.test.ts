@@ -1,3 +1,4 @@
+import { describe, it, expect } from '@jest/globals';
 import { verifyChirpstackHmac, generateRefCode, hashIp } from '@/lib/utils/hmac.utils';
 import {
   computeDeterministicHmac,

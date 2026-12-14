@@ -240,7 +240,7 @@ export function DossierViewer({
       {onSignDossier && (
         <SignatureBlock
           dossierCode={dossier.code}
-          signedRecord={signedRecord}
+          signedRecord={signedRecord ?? null}
           onSign={onSignDossier}
           isLoading={isLoading}
         />

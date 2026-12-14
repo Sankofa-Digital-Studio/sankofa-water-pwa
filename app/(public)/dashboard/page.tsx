@@ -1,315 +1,46 @@
 'use client';
+import Link from 'next/link';
+import {useState} from 'react';
+import { DemoJobRegister } from '@/components/pilot/demo-job-register';
+import {CfoAnalysis} from '@/components/pilot/cfo-analysis';
+import {WATER_TARIFF_ZAR_PER_KL,MVP_0_PILOT_FEE_ZAR,MVP_0_PILOT_DURATION_DAYS} from '@/lib/constants/config';
 
-import React, { useState, useMemo } from 'react';
-import {
-  TrendingUp,
-  Droplet,
-  Coins,
-  Scale,
-  Calendar,
-  Percent,
-  Layers,
-  ArrowUpRight,
-  ShieldAlert,
-  Info,
-  CheckCircle2,
-} from 'lucide-react';
-import {
-  CapexTierSelector,
-  CapexTierId,
-  CAPEX_TIERS,
-} from '@/components/financial/capex-tier-selector';
-import { RoiSliders, RoiSliderValues } from '@/components/financial/roi-sliders';
-import { NrwMetricCard } from '@/components/financial/nrw-metric-card';
-import { Card, CardHeader, CardContent } from '@/components/ui/card';
-import { StatCard } from '@/components/ui/stat-card';
-import { WATER_TARIFF_ZAR_PER_KL } from '@/lib/constants/config';
-import { formatZar } from '@/lib/utils/financial.utils';
-import { getPilotMarginAnalysis } from '@/lib/services/financial.service';
-
-// Standardized capex values calibrated to municipal models (MVP_0 = R150,000 turn-key pilot)
-const TIER_CAPEX_LOOKUP: Record<CapexTierId, number> = {
-  MVP_0: 150000, // Standardized Tier 1A MVP-0 Turn-key 90-Day Pilot (40% net margin)
-  LEAN_DMA: 620000,
-  FULL_3_TIER: 3450000,
-};
-
-export default function FinancialDashboardPage() {
-  const [selectedTier, setSelectedTier] = useState<CapexTierId>('MVP_0');
-  const [sliderValues, setSliderValues] = useState<RoiSliderValues>({
-    bursts: 18,
-    flowRate: 28,
-    hoursSaved: 120,
-  });
-
-  const tierInfo = useMemo(
-    () => (CAPEX_TIERS.find((t) => t.id === selectedTier) || CAPEX_TIERS[0])!,
-    [selectedTier]
-  );
-
-  const capexAmount = TIER_CAPEX_LOOKUP[selectedTier];
-
-  // Calculations
-  const klSaved = useMemo(() => {
-    return sliderValues.bursts * sliderValues.flowRate * sliderValues.hoursSaved;
-  }, [sliderValues]);
-
-  const zarRecovered = useMemo(() => {
-    return klSaved * WATER_TARIFF_ZAR_PER_KL;
-  }, [klSaved]);
-
-  const roiMultiple = useMemo(() => {
-    if (capexAmount <= 0) return 0;
-    return parseFloat((zarRecovered / capexAmount).toFixed(2));
-  }, [zarRecovered, capexAmount]);
-
-  const netSurplus = useMemo(() => {
-    return zarRecovered - capexAmount;
-  }, [zarRecovered, capexAmount]);
-
-  const annualizedSaving = useMemo(() => {
-    return zarRecovered * 12;
-  }, [zarRecovered]);
-
-  const projectedNrwPercent = useMemo(() => {
-    // Matjhabeng baseline NRW is ~64.2%. Max achievable reduction capped at ~24.5%
-    const baselineNrw = 64.2;
-    const estimatedReduction = Math.min(24.5, (klSaved / 250000) * 100);
-    return Math.max(38.0, parseFloat((baselineNrw - estimatedReduction).toFixed(1)));
-  }, [klSaved]);
-
-  const paybackMonths = useMemo(() => {
-    if (zarRecovered <= 0) return 999;
-    return parseFloat((capexAmount / zarRecovered).toFixed(2));
-  }, [capexAmount, zarRecovered]);
-
-  return (
-    <div className="space-y-8 pb-16">
-      {/* Page Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-amber-500/10 text-amber-400 border border-amber-500/30">
-              Tariff: R 17.01 / kL
-            </span>
-            <span className="text-xs text-slate-400 font-mono">
-              Matjhabeng Bulk Water Procurement Model
-            </span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-white">
-            Non-Revenue Water Financial ROI Dashboard
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-300 font-light">
-            Dynamic capital amortization, non-revenue water recovery calculations, and civil repair expenditure mitigation.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3 self-start md:self-center">
-          <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-right">
-            <span className="text-[10px] text-slate-400 block uppercase font-mono">
-              Active Tier Capex
-            </span>
-            <span className="font-mono text-base font-black text-amber-400">
-              {formatZar(capexAmount)}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Capex Tier Selector */}
-      <CapexTierSelector
-        selectedTier={selectedTier}
-        onSelectTier={(tier) => setSelectedTier(tier)}
-      />
-
-      {/* Main Grid: Interactive Sliders (4 cols) + 6 Metric Cards (8 cols) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Sliders (4 cols) */}
-        <div className="lg:col-span-4 space-y-4">
-          <RoiSliders
-            values={sliderValues}
-            onChange={(newValues) => setSliderValues(newValues)}
-          />
-
-          {/* Quick formula note */}
-          <div className="bg-slate-900/60 border border-slate-800/80 rounded-xl p-4 text-xs text-slate-400 space-y-2">
-            <div className="flex items-center gap-1.5 font-semibold text-slate-300">
-              <Info size={14} className="text-amber-500" />
-              <span>Hydraulic Volume Calculation</span>
-            </div>
-            <p className="font-mono text-[11px] text-slate-400 leading-relaxed bg-slate-950 p-2 rounded border border-slate-800">
-              kL = {sliderValues.bursts} bursts � {sliderValues.flowRate} kL/hr � {sliderValues.hoursSaved} hrs
-              <br />
-              = <span className="text-emerald-400 font-bold">{klSaved.toLocaleString()} kL</span>
-            </p>
-          </div>
-        </div>
-
-        {/* 6 Metric Cards (8 cols) */}
-        <div className="lg:col-span-8 space-y-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {/* Card 1: kL Saved */}
-            <StatCard
-              label="Monthly Water Saved"
-              value={klSaved.toLocaleString()}
-              unit="kL / mo"
-              trend="up"
-              trendLabel="+100% acoustic containment"
-            />
-
-            {/* Card 2: ZAR Recovered */}
-            <StatCard
-              label="Monthly ZAR Recovered"
-              value={formatZar(zarRecovered)}
-              trend="up"
-              trendLabel="Tariff R17.01/kL"
-            />
-
-            {/* Card 3: ROI Multiple */}
-            <StatCard
-              label="Capex Amortization Multiple"
-              value={`${roiMultiple}�`}
-              trend="up"
-              trendLabel={`Payback: ${paybackMonths} mo`}
-            />
-
-            {/* Card 4: Net Monthly Surplus */}
-            <StatCard
-              label="Monthly Net Surplus"
-              value={formatZar(netSurplus)}
-              trend="up"
-              trendLabel="Post-Capex recovery"
-            />
-
-            {/* Card 5: Annualized Saving */}
-            <StatCard
-              label="Annualized Cost Avoidance"
-              value={formatZar(annualizedSaving)}
-              trend="up"
-              trendLabel="12-Month run-rate"
-            />
-
-            {/* Card 6: Projected NRW % */}
-            <StatCard
-              label="Projected Municipal NRW"
-              value={`${projectedNrwPercent}%`}
-              unit="down from 64.2%"
-              trend="down"
-              trendLabel="-24.5% target ceiling"
-            />
-          </div>
-
-          {/* Full NRW Metric Card component */}
-          <NrwMetricCard
-            klSaved={klSaved}
-            zarRecovered={zarRecovered}
-            roiMultiple={roiMultiple}
-            paybackMonths={paybackMonths}
-          />
-        </div>
-      </div>
-
-      {/* Capex Scope Description Box */}
-      <section className="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-4 shadow-xl">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-          <div className="flex items-center gap-2.5">
-            <Layers size={20} className="text-amber-500" />
-            <h2 className="text-lg font-bold text-white">
-              {tierInfo.name} - Scope of Engineering & Municipal Value
-            </h2>
-          </div>
-          <span className="font-mono text-xs px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
-            {tierInfo.badge}
-          </span>
-        </div>
-
-        <p className="text-sm text-slate-300 leading-relaxed font-light">
-          {tierInfo.description}. Deployment covers <strong className="text-white">{tierInfo.coverage}</strong> with continuous sub-GHz LoRaWAN edge sensing, automated PostGIS acoustic wavefront triangulation, and anti-ghost-work GPS ticket sign-off.
-        </p>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-          <div className="p-4 rounded-xl bg-slate-950 border border-slate-800">
-            <span className="text-xs text-slate-400 block">Capital Expenditure (Capex)</span>
-            <span className="text-lg font-bold font-mono text-white mt-1 block">
-              {formatZar(capexAmount)}
-            </span>
-          </div>
-
-          <div className="p-4 rounded-xl bg-slate-950 border border-slate-800">
-            <span className="text-xs text-slate-400 block">Target Coverage Density</span>
-            <span className="text-lg font-bold font-mono text-emerald-400 mt-1 block">
-              {tierInfo.coverage}
-            </span>
-          </div>
-
-          <div className="p-4 rounded-xl bg-slate-950 border border-slate-800">
-            <span className="text-xs text-slate-400 block">Estimated Payback Period</span>
-            <span className="text-lg font-bold font-mono text-amber-400 mt-1 block">
-              {paybackMonths} Months
-            </span>
-          </div>
-        </div>
-
-        {/* Pilot Cost & 40% Margin Breakdown Card */}
-        {selectedTier === 'MVP_0' && (
-          <div className="mt-6 pt-6 border-t border-slate-800 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <h3 className="text-sm font-bold uppercase tracking-wider text-emerald-400 font-mono flex items-center gap-2">
-                  <CheckCircle2 size={16} />
-                  Sankofa MVP-0 Commercial Delivery & Profitability Architecture
-                </h3>
-                <p className="text-xs text-slate-400 mt-1">
-                  Illustrative pilot pricing and direct delivery costs. The modelled margin depends on supplier quotes, field support costs and the final scope. Confirm the procurement route with the municipality.
-                </p>
-              </div>
-              <div className="flex items-center gap-3 shrink-0">
-                <span className="text-xs font-mono px-3 py-1 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-bold">
-                  Contribution after direct costs: 40.0% (R 60,000)
-                </span>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
-              <div className="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800">
-                <span className="text-xs text-slate-400 block">Total Pilot Fee (Turn-Key)</span>
-                <span className="text-base font-bold font-mono text-white mt-0.5 block">R 150,000.00</span>
-                <span className="text-[10px] text-slate-400">90-Day All-Inclusive</span>
-              </div>
-              <div className="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800">
-                <span className="text-xs text-slate-400 block">Direct Delivery Cost</span>
-                <span className="text-base font-bold font-mono text-slate-300 mt-0.5 block">R 90,000.00</span>
-                <span className="text-[10px] text-slate-400">Hardware, civil & support</span>
-              </div>
-              <div className="bg-slate-950/70 p-3.5 rounded-xl border border-emerald-900/40 bg-emerald-950/20">
-                <span className="text-xs text-emerald-300 block">Sankofa Net Profit</span>
-                <span className="text-base font-bold font-mono text-emerald-400 mt-0.5 block">R 60,000.00</span>
-                <span className="text-[10px] text-emerald-300 font-bold">40.0% modelled contribution</span>
-              </div>
-              <div className="bg-slate-950/70 p-3.5 rounded-xl border border-cyan-900/40 bg-cyan-950/20">
-                <span className="text-xs text-cyan-300 block">Municipal Water Saved (90d)</span>
-                <span className="text-base font-bold font-mono text-cyan-400 mt-0.5 block">R 514,382.00</span>
-                <span className="text-[10px] text-cyan-300 font-bold">3.4� Municipal ROI</span>
-              </div>
-            </div>
-
-            <div className="bg-slate-950/80 rounded-xl p-4 border border-slate-800 space-y-2.5">
-              <span className="text-xs font-semibold text-slate-300 uppercase tracking-wider block">
-                Itemized Pilot Work Breakdown (Cost: R90,000)
-              </span>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                {getPilotMarginAnalysis().costBreakdown.map((item, idx) => (
-                  <div key={idx} className="flex items-center justify-between py-1.5 px-2.5 rounded bg-slate-900/60 border border-slate-800/80">
-                    <span className="text-slate-300">{item.category}</span>
-                    <span className="font-mono text-slate-400">{formatZar(item.costZar)}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-      </section>
-    </div>
-  );
+import {REVIEW_SCENARIO as scenario,avoidedHours} from '@/lib/constants/review-scenario';
+const defaults={events:String(scenario.monthlyIncidents),flow:String(scenario.flowKlPerHour),hours:String(avoidedHours),tariff:String(WATER_TARIFF_ZAR_PER_KL),fee:String(MVP_0_PILOT_FEE_ZAR)};
+type Key=keyof typeof defaults;
+const mainFields:{key:Key;label:string;help:string;max:number;step:number}[]=[
+ {key:'events',label:'Leaks found and stopped sooner each month',help:'Count only leaks where the system could make a difference.',max:1000,step:1},
+ {key:'flow',label:'Water lost per hour (kL)',help:'1 kilolitre (kL) equals 1,000 litres.',max:10000,step:0.1},
+ {key:'hours',label:'Hours of leaking avoided per incident',help:'For example, stopping a leak after 12 hours instead of 36 saves 24 hours.',max:744,step:1},
+];
+const money=(v:number)=>new Intl.NumberFormat('en-ZA',{style:'currency',currency:'ZAR',maximumFractionDigits:0}).format(v);
+const volume=(v:number)=>new Intl.NumberFormat('en-ZA',{maximumFractionDigits:1}).format(v);
+const valid=(s:string,max:number,integer=false)=>s.trim()!==''&&Number.isFinite(Number(s))&&Number(s)>=0&&Number(s)<=max&&(!integer||Number.isInteger(Number(s)));
+const primary='inline-flex min-h-12 items-center rounded-xl bg-cyan-300 px-5 py-3 font-bold text-slate-950 hover:text-slate-950';
+export default function FinancialDashboardPage(){
+ const [values,setValues]=useState(defaults);
+ const ok=mainFields.every(f=>valid(values[f.key],f.max,f.step===1))&&valid(values.tariff,10000)&&valid(values.fee,1000000000);
+ const monthly=Number(values.events)*Number(values.flow)*Number(values.hours);
+ const monthlyValue=monthly*Number(values.tariff);
+ const periodValue=monthlyValue*3;
+ function field(key:Key,label:string,help:string,max:number,step:number){
+  const fieldValid=valid(values[key],max,step===1);
+  return <div key={key}><label htmlFor={'cost-'+key} className="block font-semibold text-white">{label}</label><p id={'help-'+key} className="mt-1 text-sm leading-relaxed text-slate-300">{help}</p><input id={'cost-'+key} type="number" min={0} max={max} step={step} aria-describedby={'help-'+key} aria-invalid={!fieldValid} value={values[key]} onChange={e=>setValues(v=>({...v,[key]:e.target.value}))} className="mt-2 block min-h-12 w-full rounded-lg border border-slate-600 bg-slate-950 px-3 text-lg text-white"/>{!fieldValid&&<p className="mt-1 text-sm text-amber-200">Enter a valid number from 0 to {volume(max)}.</p>}</div>;
+ }
+ return <div className="mx-auto max-w-4xl space-y-8">
+  <header><p className="text-sm font-semibold text-cyan-300">Example business case</p><h1 className="mt-2 text-3xl font-extrabold text-white sm:text-4xl">What could the system cost and save?</h1><p className="mt-4 text-lg leading-relaxed text-slate-300">If the municipality stops leaks sooner, less water escapes. The starting flow and response time come from the guided example. The monthly incident count is a separate hypothetical scaling assumption. Try changing the assumptions below to see how the estimated value changes.</p></header>
+  <div className="grid gap-6 md:grid-cols-2">
+   <section aria-labelledby="inputs-title" className="space-y-5 rounded-2xl border border-slate-700 bg-slate-900 p-5 sm:p-6"><h2 id="inputs-title" className="text-xl font-bold">1. Choose your assumptions</h2>{mainFields.map(f=>field(f.key,f.label,f.help,f.max,f.step))}
+    <details className="border-t border-slate-700 pt-4"><summary className="min-h-11 cursor-pointer font-semibold text-cyan-200">Change the price assumptions</summary><div className="mt-3 space-y-5">{field('tariff','Example cost per kL (R)','This is an editable example price, not a verified current tariff.',10000,0.01)}{field('fee','Example pilot price (R)','Proposed 90-day pilot fee, not an approved procurement price.',1000000000,1)}</div></details>
+    <button type="button" onClick={()=>setValues(defaults)} className="min-h-11 text-sm text-cyan-200 underline">Reset example</button>
+   </section>
+   <section aria-labelledby="results-title" className="space-y-5 rounded-2xl border border-slate-700 bg-slate-900 p-5 sm:p-6"><h2 id="results-title" className="text-xl font-bold">2. See the estimated result</h2><div aria-live="polite">{ok?<><p className="text-sm text-slate-300">Water that might not be lost each month</p><p data-testid="estimated-water" className="mt-1 break-words text-3xl font-extrabold text-cyan-200">{volume(monthly*1000)} litres</p><dl className="mt-6 divide-y divide-slate-700 text-sm"><div className="flex flex-wrap justify-between gap-2 py-3"><dt>Estimated water value per month</dt><dd data-testid="estimated-value" className="font-bold">{money(monthlyValue)}</dd></div><div className="flex flex-wrap justify-between gap-2 py-3"><dt>Estimated water value over 3 months</dt><dd className="font-bold">{money(periodValue)}</dd></div><div className="flex flex-wrap justify-between gap-2 py-3"><dt>Example {MVP_0_PILOT_DURATION_DAYS}-day pilot price</dt><dd className="font-bold">{money(Number(values.fee))}</dd></div></dl><p className="mt-4 rounded-lg bg-slate-950 p-4 text-sm leading-relaxed text-slate-200">The example water value over three months is {periodValue>=Number(values.fee)?'at least as high as':'below'} the example pilot price. This is not a net profit or cash saving calculation.</p></>:<p role="status" className="text-amber-200">Check the inputs to see an estimate.</p>}</div>
+    <p className="text-sm leading-relaxed text-slate-400">Formula: leaks × water lost per hour × hours avoided × example cost per kL. Other costs and the actual amount of water saved must be measured during the trial.</p>
+   </section>
+  </div>
+  <DemoJobRegister />
+  <CfoAnalysis basic={{events:Number(values.events),flow:Number(values.flow),hours:Number(values.hours),tariff:Number(values.tariff),fee:Number(values.fee)}} validBasic={ok}/>
+  <section className="border-t border-slate-700 pt-6"><h2 className="text-xl font-bold text-white">3. What would council need to decide?</h2><p className="mt-3 leading-relaxed text-slate-300">Agree on the trial area, starting water loss, operating costs, and what results would justify further investment. Do not use an example estimate as proof that the pilot will pay for itself.</p><Link href="/pilot-evidence" className="mt-3 inline-flex min-h-11 items-center text-cyan-200 underline">See what the trial must measure</Link></section>
+  <div className="flex flex-wrap gap-4"><Link href="/explore" className="inline-flex min-h-12 items-center text-cyan-200 underline">Explore supporting details</Link><Link href="/critic" className={primary}>Give feedback</Link></div>
+ </div>;
 }
-

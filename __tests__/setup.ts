@@ -1,3 +1,4 @@
+import { jest } from '@jest/globals';
 // Polyfill Web APIs for jsdom environment using Next.js compiled primitives
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { TextDecoder, TextEncoder } = require('util');
@@ -81,14 +82,14 @@ jest.mock('@/lib/supabase/server', () => ({
 
 // 3. Mock global fetch
 if (!global.fetch) {
-  global.fetch = jest.fn();
+  global.fetch = jest.fn<typeof fetch>();
 }
 
 // 4. Mock matchMedia for jsdom
 if (typeof window !== 'undefined') {
   Object.defineProperty(window, 'matchMedia', {
     writable: true,
-    value: jest.fn().mockImplementation((query: string) => ({
+    value: jest.fn((query: string) => ({
       matches: false,
       media: query,
       onchange: null,
@@ -101,5 +102,5 @@ if (typeof window !== 'undefined') {
   });
 
   // Mock window.print
-  window.print = jest.fn();
+  window.print = jest.fn<() => void>();
 }

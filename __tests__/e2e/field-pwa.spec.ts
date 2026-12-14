@@ -6,15 +6,16 @@ test.describe('Field Anti-Ghost-Work PWA (field-pwa.spec.ts)', () => {
 
     // Simulate contractor moving away from excavation site (> 15m)
     const slider = page.locator('[data-testid="gps-distance-slider"]');
-    await slider.fill('20');
-    await slider.dispatchEvent('change');
+    await slider.focus();
+    await slider.press('End');
+    await expect(slider).toHaveValue('50');
 
     // Verify stage advance button is locked/disabled
     const stageButton = page.locator('[data-testid="stage-advance-btn-1"]');
     await expect(stageButton).toBeDisabled();
 
     // Verify geofence anti-ghost-work warning text
-    await expect(page.locator('text=Outside 15m geofence')).toBeVisible();
+    await expect(page.getByTestId('ticket-card-TKT-8841-WLK').getByText(/Outside 15m geofence/).first()).toBeVisible();
   });
 
   test('Stage advance succeeds when GPS ≤ 15m', async ({ page }) => {
@@ -23,7 +24,6 @@ test.describe('Field Anti-Ghost-Work PWA (field-pwa.spec.ts)', () => {
     // Simulate contractor on-site (within 5m of pipe centerline)
     const slider = page.locator('[data-testid="gps-distance-slider"]');
     await slider.fill('5');
-    await slider.dispatchEvent('change');
 
     // Verify stage advance button is unlocked and functional
     const stageButton = page.locator('[data-testid="stage-advance-btn-1"]');
@@ -31,10 +31,10 @@ test.describe('Field Anti-Ghost-Work PWA (field-pwa.spec.ts)', () => {
     await stageButton.click();
 
     // Verify stage 1 excavation verified banner or progression to stage 2
-    await expect(page.locator('[data-testid="stage-complete-1"]')).toBeVisible();
+    await expect(page.getByTestId('ticket-card-TKT-8841-WLK').getByRole('button', { name: /Verify Stage 2/ })).toBeVisible();
   });
 
-  test('Offline mode queues to IndexedDB', async ({ page }) => {
+  test('Simulated offline mode increments queue counter', async ({ page }) => {
     await page.goto('/field');
 
     // Toggle offline field mode switch
@@ -44,15 +44,13 @@ test.describe('Field Anti-Ghost-Work PWA (field-pwa.spec.ts)', () => {
     // Ensure GPS is within geofence
     const slider = page.locator('[data-testid="gps-distance-slider"]');
     await slider.fill('5');
-    await slider.dispatchEvent('change');
 
     // Advance stage in offline mode
     const stageButton = page.locator('[data-testid="stage-advance-btn-1"]');
-    if (await stageButton.isVisible()) {
-      await stageButton.click();
-    }
+    await expect(stageButton).toBeEnabled();
+    await stageButton.click();
 
-    // Verify IndexedDB queued attestation count increments
+    // Verify the simulated queue counter increments
     const queuedBadge = page.locator('[data-testid="queued-count-badge"]');
     await expect(queuedBadge).toContainText('1');
   });

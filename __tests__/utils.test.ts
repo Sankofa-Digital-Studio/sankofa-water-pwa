@@ -1,3 +1,4 @@
+import { describe, it, expect } from '@jest/globals';
 import { verifyChirpstackHmac, generateRefCode, hashIp } from '@/lib/utils/hmac.utils';
 import { cbarToBar, mvToPercent, isHammerEvent, isDepressurized, formatBar } from '@/lib/utils/pressure.utils';
 import { calculateRoi, calculateNrwDrop, formatZar } from '@/lib/utils/financial.utils';

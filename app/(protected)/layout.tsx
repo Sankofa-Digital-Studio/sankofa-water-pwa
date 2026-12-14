@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createServerClient } from '@/lib/supabase/server';
+import {isLocalDemo,isStaff} from '@/lib/auth/access';
 import {
   Wrench,
   FileCheck2,
@@ -18,32 +19,16 @@ export default async function ProtectedLayout({
 }: {
   children: React.ReactNode;
 }) {
-  let userEmail = 'operator@matjhabeng.gov.za';
-  let isAuthenticated = false;
-
-  try {
-    const supabase = await createServerClient();
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
-
-    if (session?.user) {
-      isAuthenticated = true;
-      userEmail = session.user.email || userEmail;
-    } else if (
-      process.env.NODE_ENV !== 'test' &&
-      process.env.NEXT_PUBLIC_ALLOW_DEMO !== 'true'
-    ) {
-      redirect('/auth/login');
-    }
-  } catch (error) {
-    if ((error as { digest?: string })?.digest?.startsWith('NEXT_REDIRECT')) {
-      throw error;
-    }
-    // If env vars are completely missing or auth check fails in strict mode
-    if (process.env.NODE_ENV !== 'test' && process.env.NEXT_PUBLIC_ALLOW_DEMO !== 'true') {
-      redirect('/auth/login');
-    }
+  let userEmail = 'Local test session';
+  if(!isLocalDemo()){
+    let verifiedEmail:string|null=null;
+    try{
+      const supabase=await createServerClient();
+      const {data:{user},error}=await supabase.auth.getUser();
+      if(!error&&user&&isStaff(user.app_metadata?.role))verifiedEmail=user.email??'Staff member';
+    }catch{/* fail closed */}
+    if(!verifiedEmail)redirect('/auth/login');
+    userEmail=verifiedEmail;
   }
 
   return (
@@ -105,13 +90,7 @@ export default async function ProtectedLayout({
                 </span>
               </div>
 
-              <Link
-                href="/auth/login"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-950/60 hover:text-rose-300 border border-slate-700 hover:border-rose-800 text-slate-300 transition-colors font-medium text-xs"
-              >
-                <LogOut size={13} />
-                <span>Sign Out</span>
-              </Link>
+              <form action="/auth/sign-out" method="post"><button type="submit" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-950/60 hover:text-rose-300 border border-slate-700 hover:border-rose-800 text-slate-300 transition-colors font-medium text-xs"><LogOut size={13}/><span>Sign Out</span></button></form>
             </div>
           </div>
         </div>

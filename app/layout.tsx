@@ -55,26 +55,19 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_ZA",
-    url: process.env["NEXT_PUBLIC_APP_URL"] ?? "https://sankofa-water.vercel.app",
+    url: process.env["NEXT_PUBLIC_APP_URL"] ?? "https://sankofa-water-pwa.vercel.app",
     siteName: "Sankofa Water",
-    title: "Sankofa Water - Matjhabeng Infrastructure Monitoring",
+    title: "Sankofa Water — Find leaks sooner",
     description:
       "Explore a simulated water network incident and the proposed Matjhabeng pilot.",
-    images: [
-      {
-        url: "/screenshots/desktop-dashboard.png",
-        alt: "Sankofa Water Dashboard",
-      },
-    ],
   },
 
   // Twitter
   twitter: {
-    card: "summary_large_image",
+    card: "summary",
     title: "Sankofa Water",
     description:
       "Explore a simulated water network incident and the proposed Matjhabeng pilot.",
-    images: ["/screenshots/desktop-dashboard.png"],
   },
 
   // Robots
