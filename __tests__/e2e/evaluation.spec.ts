@@ -19,7 +19,8 @@ test('first-time visitor follows one clear journey and exports feedback', async 
  expect(jobId).toMatch(/^DEMO-JOB-/);
  await page.getByRole('button',{name:'Continue to repair evidence'}).click();
  await expect(page.getByRole('button',{name:'Send to supervisor'})).toBeDisabled();
- await page.getByRole('slider',{name:'Simulated distance'}).fill('5');
+ await page.getByRole('button',{name:'Move crew near the pipe'}).click();
+ await expect(page.getByRole('slider',{name:'Simulated distance'})).toHaveValue('5');
  await page.getByLabel('Photo of the exposed damaged pipe').check();
  await page.getByLabel('Photo of the repair and pressure-test result').check();
  await page.getByLabel('Photo of the restored road or ground').check();
@@ -56,4 +57,19 @@ test('public navigation has one active destination and no horizontal page overfl
  await expect(nav.locator('[aria-current="page"]')).toHaveText('More details');
  await expect(page.getByRole('heading',{name:'How the technology would work'})).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+});
+
+test('a reviewer can read five proposals without opening technical notes', async ({page}) => {
+ await page.goto('/');
+ await page.getByRole('link', {name:'Read the five proposed fixes'}).click();
+ await expect(page.getByRole('heading', {name:'Five proposed fixes'})).toBeVisible();
+ const proposals = page.getByRole('article').filter({has: page.getByText('What could be wrong?', {exact:true})});
+ await expect(proposals).toHaveCount(5);
+ await expect(proposals.getByText('How would we know it worked?', {exact:true})).toHaveCount(5);
+ const technical = page.getByTestId('dossier-viewer-DSR-2024-WW-001');
+ await expect(technical).toBeHidden();
+ await proposals.first().getByText('Original technical notes and cost estimates').click();
+ await expect(technical).toBeVisible();
+ await page.getByRole('link', {name:'Tell us which proposal was clear or confusing'}).click();
+ await expect(page.getByRole('heading', {name:'Help us improve Sankofa Water'})).toBeVisible();
 });
