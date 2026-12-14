@@ -7,5 +7,5 @@ test('staff login is visible and reviewer can reach expert review without creden
  await page.getByRole('button',{name:'Email link',exact:true}).click();
  await expect(page.getByRole('button',{name:'Send sign-in link'})).toBeVisible();
  await page.getByRole('link',{name:'Open detailed review'}).click();
- await expect(page.getByRole('link',{name:'Review detailed proposal dossiers'})).toBeVisible();
+ await expect(page.getByRole('link',{name:'Read the five proposed fixes'})).toBeVisible();
 });
