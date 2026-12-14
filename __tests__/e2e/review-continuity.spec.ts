@@ -16,9 +16,9 @@ test('simple and detailed modes retain the same incident state',async({page})=>{
 });
 test('specialist dossiers can be inspected without signing',async({page})=>{
  await page.goto('/explore');
- await page.getByRole('link',{name:'Review detailed proposal dossiers'}).click();
- await expect(page.getByRole('heading',{name:'Detailed intervention proposals'})).toBeVisible();
- await page.locator('summary').filter({hasText:'Ward 3 CBD Acoustic Pinpoint'}).click();
+ await page.getByRole('link',{name:'Read the five proposed fixes'}).click();
+ await expect(page.getByRole('heading',{name:'Five proposed fixes'})).toBeVisible();
+ await page.getByText('Original technical notes and cost estimates', {exact: true}).first().click();
  await expect(page.getByTestId('dossier-viewer-DSR-2024-WW-001')).toBeVisible();
  await expect(page.getByTestId('signature-block')).toHaveCount(0);
 });
@@ -45,6 +45,7 @@ test('public evaluation pages reflow at 320 CSS pixels', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   const routes = [
     ['/try', 'Try a burst pipe example'],
+    ['/review-dossiers', 'Five proposed fixes'],
     ['/architecture', 'Engineering validation & acceptance'],
     ['/map', 'Try different water pressure warnings'],
     ['/dashboard', 'What could the system cost and save?'],

@@ -1,6 +1,13 @@
 # External evaluation release gate
 
-This is a synthetic product evaluation, not an authorized municipal deployment. Start at /critic with no account. Complete the field evidence exercise, export feedback, and assess the public map, economics, architecture and evidence worksheet. Use only fictional data.
+This is a synthetic product evaluation, not an authorized municipal deployment. Open `/critic` on the review preview. The exercise itself needs no account. Use only fictional data.
+
+## A first review
+
+1. Open the burst pipe example. Investigate the warning, book a demo crew and move them near the pipe. Tick the three things the crew should show.
+2. Ask for corrections once, then resubmit and accept the example. Check the job on the dashboard. The example only records actions in the browser.
+3. Read any of the five proposed fixes. Say in your own words what the problem is, what the team could try and how you would know it helped. Open the technical notes if you need more detail.
+4. Return to feedback. Write down the step where you got stuck, what you expected and which device or browser you used. Download the feedback file and give it to the person who invited you.
 
 ## Acceptance gate
 - CI runs from root and all quality checks pass against the exact candidate commit.
