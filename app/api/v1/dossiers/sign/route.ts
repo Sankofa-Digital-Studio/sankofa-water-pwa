@@ -1,34 +1,29 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createAdminClient } from '@/lib/supabase/server';
+import { z } from 'zod';
+import { createServerClient, createAdminClient } from '@/lib/supabase/server';
 import { hashIp, generateRefCode } from '@/lib/utils/hmac.utils';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    const { dossierCode, signatoryName, signatoryRole } = body;
-
-    // Validate mandatory fields
-    if (!signatoryName || typeof signatoryName !== 'string' || signatoryName.trim().length === 0) {
-      return NextResponse.json(
-        {
-          error: 'Signatory name is mandatory and cannot be empty',
-          code: 'INVALID_SIGNATORY_NAME',
-        },
-        { status: 400 }
-      );
+    const client = await createServerClient();
+    const { data: identity, error: authError } = await client.auth.getUser();
+    if (authError || !identity.user) return NextResponse.json({ code: 'UNAUTHORIZED' }, { status: 401 });
+    if (!['admin', 'supervisor', 'engineer'].includes(identity.user.app_metadata?.role)) {
+      return NextResponse.json({ code: 'FORBIDDEN' }, { status: 403 });
     }
-
-    if (!dossierCode || typeof dossierCode !== 'string' || dossierCode.trim().length === 0) {
-      return NextResponse.json(
-        {
-          error: 'Dossier code is mandatory',
-          code: 'INVALID_DOSSIER_CODE',
-        },
-        { status: 400 }
-      );
+    const parsed = z.object({
+      dossierCode: z.string().regex(/^(?:DOS_0[1-5]|DSR-2024-WW-00[1-5])$/),
+      signatoryName: z.string().trim().min(1).max(120),
+      signatoryRole: z.string().trim().min(1).max(120).optional(),
+    }).strict().safeParse(await req.json().catch(() => null));
+    if (!parsed.success) {
+      const code = parsed.error.issues.some(issue => issue.path[0] === 'signatoryName')
+        ? 'INVALID_SIGNATORY_NAME' : 'INVALID_DOSSIER_PAYLOAD';
+      return NextResponse.json({ code, error: 'Check the signature details' }, { status: 400 });
     }
+    const { dossierCode, signatoryName, signatoryRole } = parsed.data;
 
     // Extract client IP from headers (x-forwarded-for, x-real-ip)
     const forwarded = req.headers.get('x-forwarded-for');
@@ -42,9 +37,9 @@ export async function POST(req: NextRequest) {
     const refCode = generateRefCode(dossierCode);
     const role = signatoryRole && typeof signatoryRole === 'string' ? signatoryRole.trim() : 'Authorized Signatory';
 
-    // Persist signature to dossier_signatures using service role Supabase client
+    // Migration 004 permits only service-role inserts.
     const supabase = createAdminClient();
-    const { data, error } = await (supabase.from('dossier_signatures') as any)
+    const { data, error } = await supabase.from('dossier_signatures')
       .insert({
         dossier_code: dossierCode.trim().toUpperCase(),
         signatory_name: signatoryName.trim(),
@@ -58,7 +53,7 @@ export async function POST(req: NextRequest) {
     if (error) {
       return NextResponse.json(
         {
-          error: `Failed to record signature: ${error.message}`,
+          error: 'Failed to record signature',
           code: 'DATABASE_INSERT_ERROR',
         },
         { status: 500 }
@@ -80,10 +75,10 @@ export async function POST(req: NextRequest) {
       },
       { status: 201 }
     );
-  } catch (err: any) {
+  } catch {
     return NextResponse.json(
       {
-        error: err.message || 'An unexpected error occurred while signing dossier',
+        error: 'An unexpected error occurred while signing dossier',
         code: 'SIGN_DOSSIER_INTERNAL_ERROR',
       },
       { status: 500 }

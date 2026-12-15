@@ -27,7 +27,7 @@ export function DossierSelector({
 }: DossierSelectorProps) {
   return (
     <div
-      className={`flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none ${className}`}
+      className={`flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar ${className}`}
       data-testid="dossier-selector"
       role="tablist"
       aria-label="Water Strategy Dossiers"

@@ -1,97 +1,70 @@
 import { NextRequest } from 'next/server';
-import { PATCH } from '@/app/api/v1/tickets/route';
-import {
-  __resetMock,
-  __setMockData,
-  __setMockRpc,
-  __setMockUser,
-} from '../../mocks/supabase.mock';
+import { GET, POST, PATCH, PUT } from '@/app/api/v1/tickets/route';
+import { createAdminClient, createServerClient } from '@/lib/supabase/server';
 
-describe('API Integration: PATCH /api/v1/tickets (Anti-Ghost-Work Geofence)', () => {
-  const testTicketId = 'a1b2c3d4-e5f6-4a5b-8c9d-0123456789ab';
-  const contractorUser = {
-    id: 'user-contractor-999',
-    email: 'contractor@senatla-water.co.za',
-    app_metadata: { role: 'contractor' },
-    user_metadata: { role: 'contractor' },
-  };
+jest.mock('@/lib/supabase/server', () => ({
+  createAdminClient: jest.fn(),
+  createServerClient: jest.fn(),
+}));
 
-  beforeEach(() => {
-    __resetMock();
-    __setMockUser(contractorUser);
-    __setMockData([
-      {
-        id: testTicketId,
-        status: 'OPEN',
-        ward_id: 31,
-        pipe_spec: '300mm AC Main',
-      },
-    ]);
+const eventId = '380da0cb-96ef-41aa-a4b4-ec6cf914f3ab';
+const ticketId = 'c76150b4-de02-4213-b002-ffd1245b53b1';
+const evidence = { ticketId, eventId, targetStage: 1, lat: -27, lng: 26, accuracyM: 4 };
+const rpc = jest.fn();
+const getUser = jest.fn();
+
+function request(body: unknown) {
+  return new NextRequest('http://localhost/api/v1/tickets', {
+    method: 'PATCH', body: JSON.stringify(body),
   });
+}
 
-  it('allows stage advancement when contractor GPS is 5m from target (≤ 15m geofence)', async () => {
-    // Mock PostGIS validate_stage_geofence RPC returning valid geofence proximity (5m)
-    __setMockRpc('validate_stage_geofence', [
-      {
-        is_valid: true,
-        distance_m: 5.0,
-      },
-    ]);
+beforeEach(() => {
+  jest.clearAllMocks();
+  getUser.mockResolvedValue({ data: { user: { id: 'synthetic-technician' } }, error: null });
+  jest.mocked(createServerClient).mockResolvedValue(
+    { auth: { getUser }, rpc } as unknown as Awaited<ReturnType<typeof createServerClient>>
+  );
+});
 
-    const req = new NextRequest('http://localhost:3000/api/v1/tickets', {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        ticketId: testTicketId,
-        targetStage: 1, // Stage 1: Excavation
-        lat: -27.9712,
-        lng: 26.7321,
-        accuracyM: 3.5,
-      }),
-    });
+it('rejects payment-related stages before opening a database client', async () => {
+  expect((await PATCH(request({ ...evidence, targetStage: 3 }))).status).toBe(400);
+  expect(createServerClient).not.toHaveBeenCalled();
+});
 
-    const res = await PATCH(req);
-    expect(res.status).toBe(200);
+it('returns the transaction acknowledgement with the original event ID', async () => {
+  rpc.mockResolvedValue({ data: { eventId, replayed: true }, error: null });
+  const response = await PATCH(request(evidence));
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({ eventId, replayed: true });
+  expect(rpc).toHaveBeenCalledWith('record_field_stage', expect.objectContaining({ p_event_id: eventId }));
+  expect(createAdminClient).not.toHaveBeenCalled();
+});
 
-    const body = await res.json();
-    expect(body.success).toBe(true);
-    expect(body.stageAdvanced).toBe(true);
-    expect(body.distanceMeters).toBe(5.0);
-    expect(body.geofenceVerified).toBe(true);
-  });
+it.each([['42501', 403], ['23505', 409], ['22023', 422], ['PGRST202', 503]])(
+  'maps transaction error %s to %s', async (code, status) => {
+    rpc.mockResolvedValue({ data: null, error: { code } });
+    expect((await PATCH(request(evidence))).status).toBe(status);
+  }
+);
 
-  it('blocks stage advancement with 400 when contractor GPS is 20m from target (> 15m geofence)', async () => {
-    // Mock PostGIS validate_stage_geofence RPC detecting breach (> 15m radius)
-    __setMockRpc('validate_stage_geofence', [
-      {
-        is_valid: false,
-        distance_m: 20.0,
-      },
-    ]);
+it('rejects an editable role before ticket creation', async () => {
+  getUser.mockResolvedValue({ data: { user: { user_metadata: { role: 'admin' } } }, error: null });
+  expect((await POST(request({}))).status).toBe(403);
+  expect(createAdminClient).not.toHaveBeenCalled();
+});
+it.each(['invalid', '', 'OPEN&status=CLOSED'])('rejects status %s', async status => {
+  const response = await GET(new NextRequest('http://localhost/api/v1/tickets?status=' + status));
+  expect(response.status).toBe(400);
+});
 
-    const req = new NextRequest('http://localhost:3000/api/v1/tickets', {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        ticketId: testTicketId,
-        targetStage: 1,
-        lat: -27.975, // GPS position away from site
-        lng: 26.738,
-        accuracyM: 4.0,
-      }),
-    });
-
-    const res = await PATCH(req);
-    // Geofence breach returns 400 error
-    expect([400, 403]).toContain(res.status);
-
-    const body = await res.json();
-    expect(body.code).toBe('GEOFENCE_BREACH');
-    expect(body.distanceMeters).toBe(20.0);
-    expect(body.geofenceRadiusMeters).toBe(15.0);
-  });
+it('denies contractor approval before RPC', async () => {
+  expect((await PUT(request({ ...evidence, targetStage: 3 }))).status).toBe(403);
+  expect(rpc).not.toHaveBeenCalled();
+});
+it('submits supervisor approval through the checked RPC', async () => {
+  getUser.mockResolvedValue({ data: { user: { app_metadata: { role: 'supervisor' } } }, error: null });
+  rpc.mockResolvedValue({ data: { eventId }, error: null });
+  expect((await PUT(request({ ...evidence, targetStage: 3 }))).status).toBe(200);
+  expect(rpc).toHaveBeenCalledWith('record_field_stage', expect.objectContaining({ p_stage: 3 }));
 });

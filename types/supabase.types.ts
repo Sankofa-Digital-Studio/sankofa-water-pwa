@@ -118,12 +118,15 @@ export interface RepairTicketRow {
   pipe_spec: string | null
   estimated_flow_kl_hr: number | null
   status: TicketStatus
+  field_target_lat: number | null
+  field_target_lng: number | null
   assigned_to: string | null // UUID → auth.users.id
   created_at: string
   updated_at: string
 }
 
 export interface TicketStageCompletionRow {
+  field_event_id: string | null
   id: number
   ticket_id: string // UUID
   stage_num: 1 | 2 | 3
@@ -196,8 +199,10 @@ export interface AlertDispatchLogInsert {
 
 export type RepairTicketInsert = Omit<
   RepairTicketRow,
-  'id' | 'created_at' | 'updated_at'
+  'id' | 'created_at' | 'updated_at' | 'field_target_lat' | 'field_target_lng'
 > & {
+  field_target_lat?: number | null
+  field_target_lng?: number | null
   id?: string
   created_at?: string
   updated_at?: string
@@ -205,8 +210,9 @@ export type RepairTicketInsert = Omit<
 
 export type TicketStageCompletionInsert = Omit<
   TicketStageCompletionRow,
-  'id' | 'completed_at'
+  'id' | 'completed_at' | 'field_event_id'
 > & {
+  field_event_id?: string | null
   completed_at?: string
 }
 
@@ -241,57 +247,78 @@ export type FundingApplicationUpdate = Partial<Omit<FundingApplicationRow, 'id' 
 // Supabase Database schema type (used with createClient<Database>)
 // ---------------------------------------------------------------------------
 
+type SchemaRecord<T> = { [Key in keyof T]: T[Key] }
+
 export interface Database {
   public: {
     Tables: {
       telemetry_nodes: {
-        Row: TelemetryNodeRow
-        Insert: TelemetryNodeInsert
-        Update: TelemetryNodeUpdate
+        Row: SchemaRecord<TelemetryNodeRow>
+        Insert: SchemaRecord<TelemetryNodeInsert>
+        Update: SchemaRecord<TelemetryNodeUpdate>
+        Relationships: []
       }
       pressure_logs: {
-        Row: PressureLogRow
-        Insert: PressureLogInsert
-        Update: Partial<Omit<PressureLogRow, 'id' | 'created_at'>>
+        Row: SchemaRecord<PressureLogRow>
+        Insert: SchemaRecord<PressureLogInsert>
+        Update: SchemaRecord<Partial<Omit<PressureLogRow, 'id' | 'created_at'>>>
+        Relationships: [{
+          foreignKeyName: 'pressure_logs_node_id_fkey'
+          columns: ['node_id']
+          isOneToOne: false
+          referencedRelation: 'telemetry_nodes'
+          referencedColumns: ['id']
+        }]
       }
       ward_alert_locks: {
-        Row: WardAlertLockRow
-        Insert: WardAlertLockInsert
-        Update: WardAlertLockUpdate
+        Row: SchemaRecord<WardAlertLockRow>
+        Insert: SchemaRecord<WardAlertLockInsert>
+        Update: SchemaRecord<WardAlertLockUpdate>
+        Relationships: []
       }
       whatsapp_subscribers: {
-        Row: WhatsappSubscriberRow
-        Insert: WhatsappSubscriberInsert
-        Update: Partial<Omit<WhatsappSubscriberRow, 'id' | 'created_at'>>
+        Row: SchemaRecord<WhatsappSubscriberRow>
+        Insert: SchemaRecord<WhatsappSubscriberInsert>
+        Update: SchemaRecord<Partial<Omit<WhatsappSubscriberRow, 'id' | 'created_at'>>>
+        Relationships: []
       }
       alert_dispatch_log: {
-        Row: AlertDispatchLogRow
-        Insert: AlertDispatchLogInsert
-        Update: Partial<AlertDispatchLogRow>
+        Row: SchemaRecord<AlertDispatchLogRow>
+        Insert: SchemaRecord<AlertDispatchLogInsert>
+        Update: SchemaRecord<Partial<AlertDispatchLogRow>>
+        Relationships: []
       }
       repair_tickets: {
-        Row: RepairTicketRow
-        Insert: RepairTicketInsert
-        Update: RepairTicketUpdate
+        Row: SchemaRecord<RepairTicketRow>
+        Insert: SchemaRecord<RepairTicketInsert>
+        Update: SchemaRecord<RepairTicketUpdate>
+        Relationships: []
       }
       ticket_stage_completions: {
-        Row: TicketStageCompletionRow
-        Insert: TicketStageCompletionInsert
-        Update: Partial<TicketStageCompletionRow>
+        Row: SchemaRecord<TicketStageCompletionRow>
+        Insert: SchemaRecord<TicketStageCompletionInsert>
+        Update: SchemaRecord<Partial<TicketStageCompletionRow>>
+        Relationships: []
       }
       dossier_signatures: {
-        Row: DossierSignatureRow
-        Insert: DossierSignatureInsert
-        Update: Partial<DossierSignatureRow>
+        Row: SchemaRecord<DossierSignatureRow>
+        Insert: SchemaRecord<DossierSignatureInsert>
+        Update: SchemaRecord<Partial<DossierSignatureRow>>
+        Relationships: []
       }
       funding_applications: {
-        Row: FundingApplicationRow
-        Insert: FundingApplicationInsert
-        Update: FundingApplicationUpdate
+        Row: SchemaRecord<FundingApplicationRow>
+        Insert: SchemaRecord<FundingApplicationInsert>
+        Update: SchemaRecord<FundingApplicationUpdate>
+        Relationships: []
       }
     }
     Views: Record<string, never>
     Functions: {
+      record_field_stage: {
+        Args: { p_ticket_id: string; p_event_id: string; p_stage: number; p_lat: number; p_lng: number; p_accuracy: number }
+        Returns: Json
+      }
       evaluate_ward_emergency: {
         Args: { target_ward: number; is_surge: boolean }
         Returns: boolean

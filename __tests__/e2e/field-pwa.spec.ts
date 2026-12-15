@@ -6,15 +6,15 @@ test.describe('Field Anti-Ghost-Work PWA (field-pwa.spec.ts)', () => {
 
     // Simulate contractor moving away from excavation site (> 15m)
     const slider = page.locator('[data-testid="gps-distance-slider"]');
-    await slider.fill('20');
-    await slider.dispatchEvent('change');
+    await slider.press('End');
+    await expect(page.getByText(/50.0 m .*VIOLATION/)).toBeVisible();
 
     // Verify stage advance button is locked/disabled
     const stageButton = page.locator('[data-testid="stage-advance-btn-1"]');
     await expect(stageButton).toBeDisabled();
 
     // Verify geofence anti-ghost-work warning text
-    await expect(page.locator('text=Outside 15m geofence')).toBeVisible();
+    await expect(page.getByTestId('geofence-alert').first()).toBeVisible();
   });
 
   test('Stage advance succeeds when GPS ≤ 15m', async ({ page }) => {
@@ -31,29 +31,15 @@ test.describe('Field Anti-Ghost-Work PWA (field-pwa.spec.ts)', () => {
     await stageButton.click();
 
     // Verify stage 1 excavation verified banner or progression to stage 2
-    await expect(page.locator('[data-testid="stage-complete-1"]')).toBeVisible();
+    await expect(page.getByTestId('ticket-card-TKT-8841-WLK').getByTestId('stage-advance-btn-2')).toBeVisible();
   });
 
-  test('Offline mode queues to IndexedDB', async ({ page }) => {
+  test('Simulated offline mode leaves the ticket unchanged', async ({ page }) => {
     await page.goto('/field');
-
-    // Toggle offline field mode switch
-    const offlineSwitch = page.locator('[data-testid="offline-switch"]');
-    await offlineSwitch.click();
-
-    // Ensure GPS is within geofence
-    const slider = page.locator('[data-testid="gps-distance-slider"]');
-    await slider.fill('5');
-    await slider.dispatchEvent('change');
-
-    // Advance stage in offline mode
-    const stageButton = page.locator('[data-testid="stage-advance-btn-1"]');
-    if (await stageButton.isVisible()) {
-      await stageButton.click();
-    }
-
-    // Verify IndexedDB queued attestation count increments
-    const queuedBadge = page.locator('[data-testid="queued-count-badge"]');
-    await expect(queuedBadge).toContainText('1');
+    await page.getByTestId('offline-switch').click();
+    await page.getByTestId('stage-advance-btn-1').click();
+    await expect(page.getByText('Offline simulation: nothing was queued.', { exact: false })).toBeVisible();
+    await expect(page.getByTestId('ticket-card-TKT-8841-WLK').getByTestId('stage-advance-btn-2')).toHaveCount(0);
+    await expect(page.getByTestId('sync-now-btn')).toHaveCount(0);
   });
 });

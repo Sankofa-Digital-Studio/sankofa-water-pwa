@@ -74,7 +74,7 @@ export async function updateNodePressure(
   const isHammer = status === 'HAMMER_SURGE' || currentBar >= 4.5
 
   // Update telemetry node
-  const updatePayload: Record<string, unknown> = {
+  const updatePayload: import('@/types/supabase.types').TelemetryNodeUpdate = {
     current_bar: currentBar,
   }
   if (status) updatePayload.status = status

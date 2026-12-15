@@ -24,3 +24,10 @@ describe('API Integration: GET /api/v1/health', () => {
     expect(typeof body.supabase_connected).toBe('boolean');
   });
 });
+
+it('returns 503 when the database cannot answer', async () => {
+  __setMockData(null, { message: 'unavailable' });
+  const response = await GET(new NextRequest('http://localhost/api/v1/health'));
+  expect(response.status).toBe(503);
+  expect(await response.json()).toMatchObject({ supabase_connected: false, status: 'unavailable' });
+});

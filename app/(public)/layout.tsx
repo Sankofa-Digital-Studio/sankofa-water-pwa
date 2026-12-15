@@ -87,7 +87,7 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
           </div>
 
           {/* Mobile Navigation Row */}
-          <div className="lg:hidden flex items-center gap-1 overflow-x-auto py-2 border-t border-slate-900 scrollbar-none text-xs">
+          <div className="lg:hidden flex items-center gap-1 overflow-x-auto py-2 border-t border-slate-900 no-scrollbar text-xs">
             {NAV_LINKS.map((item) => (
               <Link
                 key={item.href}
@@ -115,7 +115,7 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
             <span>Matjhabeng Non-Revenue Water PWA</span>
 
           </div>
-          <div className="flex items-center gap-4 text-slate-500">
+          <div className="flex items-center gap-4 text-slate-400">
             <span>Free State, South Africa</span>
             <Link href="/auth/login" className="hover:text-slate-300 transition-colors">
               Technician Portal
@@ -126,4 +126,3 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
     </div>
   );
 }
-
