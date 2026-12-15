@@ -34,13 +34,16 @@ export function PilotEvidenceForm() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    try {
-      setDraft(loadDraft());
-    } catch {
-      setMessage('The device draft could not be loaded. You can still enter and download a worksheet.');
-    } finally {
-      setReady(true);
-    }
+    const restore = window.setTimeout(() => {
+      try {
+        setDraft(loadDraft());
+      } catch {
+        setMessage('The device draft could not be loaded. You can still enter and download a worksheet.');
+      } finally {
+        setReady(true);
+      }
+    }, 0);
+    return () => window.clearTimeout(restore);
   }, []);
 
   function saveDraft(event: FormEvent<HTMLFormElement>) {
