@@ -21,4 +21,3 @@ export function WorkflowCards({ steps }: { steps: readonly WorkflowStep[] }) {
     </ol>
   );
 }
-

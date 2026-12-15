@@ -1,9 +1,9 @@
 // =============================================================================
-// Sankofa Water PWA — Production Service Worker
+// Civic Verify PWA — Production Service Worker
 // Matjhabeng Water Infrastructure Monitoring
 // =============================================================================
 
-const CACHE_VERSION = 'sankofa-v1';
+const CACHE_VERSION = 'civic-verify-v3';
 const STATIC_CACHE = `sankofa-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `sankofa-runtime-${CACHE_VERSION}`;
 
@@ -16,17 +16,11 @@ const PRECACHE_URLS = [
   '/icons/icon-512x512.png',
 ];
 
-// Install: Cache critical shell assets & activate immediately
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches
-      .open(STATIC_CACHE)
-      .then((cache) => cache.addAll(PRECACHE_URLS))
-      .catch((err) => {
-        console.warn('[SW] Pre-caching non-fatal warning:', err);
-      })
-      .then(() => self.skipWaiting())
-  );
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(STATIC_CACHE).then(cache => cache.addAll(PRECACHE_URLS)));
+});
+self.addEventListener('message', event => {
+  if (event.data === 'APPLY_UPDATE') event.waitUntil(self.skipWaiting());
 });
 
 // Activate: Purge stale caches from previous versions
@@ -38,7 +32,7 @@ self.addEventListener('activate', (event) => {
       .then((cacheNames) =>
         Promise.all(
           cacheNames.map((cacheName) => {
-            if (!currentCaches.includes(cacheName)) {
+            if (/^sankofa-(static|runtime)-civic-verify-/.test(cacheName) && !currentCaches.includes(cacheName)) {
               return caches.delete(cacheName);
             }
             return null;
@@ -59,36 +53,10 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Never cache Supabase auth or raw WebSocket/database calls
-  if (url.pathname.startsWith('/api/v1/lora') || url.hostname.includes('supabase.co')) {
-    return;
-  }
-
-  // 1. Navigation requests (HTML pages) -> Network first, fallback to cache, then /offline
+  if (url.origin !== self.location.origin || /^\/(api|auth)(\/|$)/.test(url.pathname)) return;
   if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response && response.status === 200) {
-            const responseClone = response.clone();
-            caches.open(RUNTIME_CACHE).then((cache) => cache.put(request, responseClone));
-          }
-          return response;
-        })
-        .catch(async () => {
-          const cached = await caches.match(request);
-          if (cached) return cached;
-          const offlinePage = await caches.match('/offline');
-          if (offlinePage) return offlinePage;
-          return new Response(
-            '<h1>Sankofa Water — Offline</h1><p>You are currently offline. Field telemetry and updates will sync once connection is restored.</p>',
-            {
-              status: 503,
-              headers: { 'Content-Type': 'text/html; charset=utf-8' },
-            }
-          );
-        })
-    );
+    event.respondWith(fetch(request).catch(async () =>
+      (await caches.match('/offline')) || new Response('Offline', { status: 503 })));
     return;
   }
 
@@ -118,12 +86,4 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 3. All other requests -> Network with runtime cache fallback
-  event.respondWith(
-    fetch(request)
-      .then((networkResponse) => {
-        return networkResponse;
-      })
-      .catch(() => caches.match(request))
-  );
 });

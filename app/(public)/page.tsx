@@ -69,7 +69,10 @@ export default function PilotHome() {
         <p className="mt-3 max-w-3xl leading-relaxed text-slate-300">Start with one agreed network segment, a municipal control-room lead, and a field supervisor. Agree on the baseline period, measurement method and success thresholds before installation. Keep dispatch decisions with the municipal team.</p>
         <p className="mt-3 max-w-3xl leading-relaxed text-slate-300">Hardware commissioning, municipal approval and on-device workflow validation are pending. Use measured detection quality, repair evidence and full delivery costs to decide whether to expand.</p>
         <p className="mt-3 max-w-3xl leading-relaxed text-slate-300">Compare the pilot with the existing dispatch workflow on the same network segment. Record whether crews respond sooner, whether supervisors can accept more closeouts on first review, and how much staff time each case consumes.</p>
-        <Link href="/architecture" className="mt-4 inline-flex min-h-11 items-center gap-2 font-semibold text-cyan-200 hover:underline">Review technical design <ArrowRight size={16} aria-hidden="true" /></Link>
+        <div className="mt-4 flex flex-wrap gap-x-6">
+          <Link href="/architecture" className="inline-flex min-h-11 items-center gap-2 font-semibold text-cyan-200 hover:underline">Review technical design <ArrowRight size={16} aria-hidden="true" /></Link>
+          <Link href="/pilot-evidence" className="inline-flex min-h-11 items-center gap-2 font-semibold text-cyan-200 hover:underline">Open pilot evidence worksheet <ArrowRight size={16} aria-hidden="true" /></Link>
+        </div>
       </section>
     </div>
   );

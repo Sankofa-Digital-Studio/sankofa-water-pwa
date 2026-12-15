@@ -8,10 +8,10 @@ Use the [issue chooser](https://github.com/Sankofa-Digital-Studio/sankofa-water-
 
 ## Pull requests
 
-1. Fork the repository and create a branch from `main`.
+1. Fork the repository and create a branch from `dev`.
 2. Keep the change focused. Describe the user impact and update related docs when behaviour changes.
 3. Run the relevant checks from the [README](README.md#verification). Include the results and any known blockers in the PR.
-4. Open a pull request against `main`. Link the issue when one exists and include screenshots for visible changes.
+4. Open a pull request against `dev`. Link the issue when one exists and include screenshots for visible changes.
 
 Use an isolated development project for database changes. For changes to field workflows, describe device permissions, connectivity and the evidence used to verify the result.
 

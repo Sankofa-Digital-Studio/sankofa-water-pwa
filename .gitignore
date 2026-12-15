@@ -42,3 +42,8 @@ next-env.d.ts
 
 .vercel
 .env*
+
+# Local-only archives and stray documents
+/_archive/
+*.docx
+/mtbs_facilitator_reference_portal_1.html

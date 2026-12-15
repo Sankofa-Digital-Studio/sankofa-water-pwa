@@ -1,7 +1,7 @@
-const fs = require('fs');
-const path = require('path');
-const sharp = require('sharp');
-
+async function generateAssets() {
+const fs = await import('node:fs');
+const path = await import('node:path');
+const { default: sharp } = await import('sharp');
 const iconsDir = path.join(__dirname, '..', 'public', 'icons');
 const screenshotsDir = path.join(__dirname, '..', 'public', 'screenshots');
 
@@ -101,3 +101,6 @@ generateAll().catch((err) => {
   console.error('Error generating assets:', err);
   process.exit(1);
 });
+
+}
+generateAssets().catch(error => { console.error(error); process.exitCode = 1; });

@@ -39,9 +39,9 @@ const ARCH_LAYERS = [
       'Ultra-low power autonomous edge pressure nodes deployed across Welkom trunk lines.',
     highlights: [
       'STM32WL55JC dual-core ARM Cortex-M4/M0+ with integrated LoRa transceiver',
-      'Piezoresistive 4-20mA pressure transducer (0-16 bar range, �0.25% FS accuracy)',
-      '11.2 �A average current draw giving 6.8-year lifespan on a single 3000 mAh LiFePO4 cell',
-      'LoRaWAN EU868 / SA ISM band with adaptive data rate (SF7-SF12) and 1% duty-cycle compliance',
+      'Piezoresistive 4–20mA pressure transducer (0–16 bar range, ±0.25% FS accuracy)',
+      '11.2 µA average current draw giving 6.8-year lifespan on a single 3000 mAh LiFePO4 cell',
+      'LoRaWAN EU868 / SA ISM band with adaptive data rate (SF7–SF12) and 1% duty-cycle compliance',
     ],
   },
   {
@@ -70,7 +70,7 @@ const ARCH_LAYERS = [
     highlights: [
       'Automated Meta WhatsApp Cloud API alert dispatch to registered Ward 31 residents',
       'Offline-capable technician PWA with IndexedDB write queuing and automatic background sync',
-      'Mandatory 3-stage photo and GPS geofence validation (threshold = 15m from pipe coordinate)',
+      'Mandatory 3-stage photo and GPS geofence validation (threshold ≤ 15m from pipe coordinate)',
       'Proposed on-site evidence requirements to support supervisor review of invoices',
     ],
   },
@@ -86,7 +86,7 @@ const ARCH_LAYERS = [
       'Illustrative recovery model uses R 17.01/kL and assumes 18 prevented bursts',
       'Municipal SDBIP audit discrepancy flag highlighting gaps between claimed vs verified repairs',
       '5 Formal stakeholder dossiers with digital cryptographic signature block and SHA-256 audit trail',
-      'Clear progression roadmap: MVP-0 (R 150,000 / 40% margin)  Lean DMA (R 1.25M)  Full Municipal (R 5.85M)',
+      'Clear progression roadmap: MVP-0 (R 150,000 / 40% margin) → Lean DMA (R 1.25M) → Full Municipal (R 5.85M)',
     ],
   },
 ];
@@ -100,7 +100,7 @@ const HARDWARE_BOM = [
   },
   {
     component: 'Pressure Transducer',
-    mvp0: 'Industrial Ceramic Piezoresistive 0-16 bar G1/4 (R 320.00)',
+    mvp0: 'Industrial Ceramic Piezoresistive 0–16 bar G1/4 (R 320.00)',
     tier3: 'Endress+Hauser Cerabar Pressure Transmitter (R 18,500.00)',
     saving: '98.3%',
   },
@@ -199,7 +199,7 @@ export default function ArchitectureWikiPage() {
             &ldquo;Be diligent to know the state of your flocks, and look well to your herds; for riches do not endure forever, nor a crown to all generations.&rdquo;
           </p>
           <p className="text-amber-400/80 font-mono text-xs uppercase tracking-widest">
-            Proverbs 27:23-24 � Principle of Continuous Asset Stewardship
+            Proverbs 27:23–24 · Principle of Continuous Asset Stewardship
           </p>
         </div>
       </section>
@@ -346,7 +346,7 @@ export default function ArchitectureWikiPage() {
               </li>
               <li className="flex justify-between border-b border-slate-800/60 pb-1.5">
                 <span className="text-slate-400">Copper Weight:</span>
-                <span className="font-mono font-bold text-white">1 oz (35�m) Outer</span>
+                <span className="font-mono font-bold text-white">1 oz (35µm) Outer</span>
               </li>
               <li className="flex justify-between border-b border-slate-800/60 pb-1.5">
                 <span className="text-slate-400">Min Trace / Spacing:</span>
@@ -371,7 +371,7 @@ export default function ArchitectureWikiPage() {
             <ul className="space-y-2 text-xs text-slate-300">
               <li className="flex justify-between border-b border-slate-800/60 pb-1.5">
                 <span className="text-slate-400">Frequency Band:</span>
-                <span className="font-mono font-bold text-white">EU868 (868.1-868.5 MHz)</span>
+                <span className="font-mono font-bold text-white">EU868 (868.1–868.5 MHz)</span>
               </li>
               <li className="flex justify-between border-b border-slate-800/60 pb-1.5">
                 <span className="text-slate-400">TX Power:</span>
@@ -379,7 +379,7 @@ export default function ArchitectureWikiPage() {
               </li>
               <li className="flex justify-between border-b border-slate-800/60 pb-1.5">
                 <span className="text-slate-400">Trace Impedance:</span>
-                <span className="font-mono font-bold text-emerald-400">50O Microstrip Coplanar</span>
+                <span className="font-mono font-bold text-emerald-400">50Ω Microstrip Coplanar</span>
               </li>
               <li className="flex justify-between border-b border-slate-800/60 pb-1.5">
                 <span className="text-slate-400">Return Loss (S11):</span>
@@ -400,7 +400,7 @@ export default function ArchitectureWikiPage() {
             <ul className="space-y-2 text-xs text-slate-300">
               <li className="flex justify-between border-b border-slate-800/60 pb-1.5">
                 <span className="text-slate-400">Sleep Current:</span>
-                <span className="font-mono font-bold text-emerald-400">11.2 �A (Deep Sleep)</span>
+                <span className="font-mono font-bold text-emerald-400">11.2 µA (Deep Sleep)</span>
               </li>
               <li className="flex justify-between border-b border-slate-800/60 pb-1.5">
                 <span className="text-slate-400">TX Pulse Energy:</span>
@@ -408,7 +408,7 @@ export default function ArchitectureWikiPage() {
               </li>
               <li className="flex justify-between border-b border-slate-800/60 pb-1.5">
                 <span className="text-slate-400">Daily Draw:</span>
-                <span className="font-mono font-bold text-white">268.8 �Ah / 24 hours</span>
+                <span className="font-mono font-bold text-white">268.8 µAh / 24 hours</span>
               </li>
               <li className="flex justify-between border-b border-slate-800/60 pb-1.5">
                 <span className="text-slate-400">Theoretical Battery Life:</span>
@@ -450,4 +450,3 @@ export default function ArchitectureWikiPage() {
     </div>
   );
 }
-

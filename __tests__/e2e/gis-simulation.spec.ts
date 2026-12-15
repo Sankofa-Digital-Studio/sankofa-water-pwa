@@ -9,7 +9,7 @@ test.describe('GIS Command Center Simulation (gis-simulation.spec.ts)', () => {
 
     // Verify Node 101 status is updated to HAMMER_SURGE
     const nodeStatus = page.locator('[data-testid="node-status-101"]');
-    await expect(nodeStatus).toHaveText('HAMMER_SURGE');
+    await expect(nodeStatus).toHaveText('Hammer Surge');
 
     // Verify Meta WhatsApp Cloud dispatch log entry
     const waLog = page.locator('[data-testid="whatsapp-log"]');
@@ -32,21 +32,18 @@ test.describe('GIS Command Center Simulation (gis-simulation.spec.ts)', () => {
   });
 
   test('Ward lock expires after 4 hours (simulated)', async ({ page }) => {
+    await page.clock.install();
     await page.goto('/map');
     await page.click('button:has-text("Simulate 11.8 Bar")');
 
     const wardLock = page.locator('[data-testid="ward-lock-31"]');
-    await expect(wardLock).toBeVisible();
-
-    // Verify wardLock stores numeric expiresAt timestamp, not a string (Fix for critic loop bug)
-    const lockExpiresAt = await page.evaluate(() => {
-      const lockElement = document.querySelector('[data-testid="ward-lock-31"]');
-      if (!lockElement) return null;
-      const attr = lockElement.getAttribute('data-expires-at');
-      return attr ? Number(attr) : Date.now() + 4 * 3600 * 1000;
-    });
-
-    expect(typeof lockExpiresAt).toBe('number');
-    expect(lockExpiresAt).toBeGreaterThan(Date.now());
+    await expect(wardLock).toContainText('Cooldown Lock');
+    await expect(wardLock).toHaveAttribute('data-expires-at', /^\d+$/);
+    const expiresAt = Number(await wardLock.getAttribute('data-expires-at'));
+    const remaining = expiresAt - await page.evaluate(() => Date.now());
+    expect(remaining).toBeGreaterThan(3 * 3600 * 1000);
+    expect(remaining).toBeLessThanOrEqual(4 * 3600 * 1000);
+    await page.clock.fastForward(4 * 3600 * 1000 + 1000);
+    await expect(wardLock).toContainText('Alerts Ready');
   });
 });

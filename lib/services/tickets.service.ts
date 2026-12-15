@@ -141,7 +141,7 @@ export async function advanceTicketStage(
   const supabase = await createServerClient()
 
   // 1. Perform PostGIS RPC geofence check
-  const { data: rpcResult, error: rpcError } = await (supabase.rpc as any)(
+  const { data: rpcResult, error: rpcError } = await supabase.rpc(
     'validate_stage_geofence',
     {
       p_ticket_id: ticketId,
