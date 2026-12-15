@@ -26,3 +26,23 @@ self.addEventListener("push", (event) => {
     })
   );
 });
+
+// Open the field PWA on tap; only same-origin paths are followed.
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const raw = (event.notification.data && event.notification.data.url) || "/";
+  let target = "/";
+  try {
+    const u = new URL(raw, self.location.origin);
+    if (u.origin === self.location.origin) target = u.pathname + u.search;
+  } catch {
+    // keep default
+  }
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((wins) => {
+      const open = wins.find((w) => w.url.endsWith(target));
+      return open ? open.focus() : self.clients.openWindow(target);
+    })
+  );
+});
+

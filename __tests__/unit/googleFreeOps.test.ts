@@ -3,7 +3,7 @@ import {
   buildIncidentEmbedMapUrl,
   buildWaterIncidentFcmPayload,
   createMapsEssentialsGuard,
-} from "../lib/googleFreeOps";
+} from "@/lib/googleFreeOps";
 
 describe("Matjhabeng Water PWA — free Google Maps & FCM helpers", () => {
   it("builds GPS directions URLs and unlimited $0 Maps Embed URLs", () => {
