@@ -19,12 +19,12 @@ export function TdoaAlertPanel({
   if (!alert) {
     return (
       <div
-        className={`bg-slate-900/90 border border-slate-800 rounded-xl p-4 text-center text-slate-500 text-xs ${className}`}
+        className={`bg-slate-900/90 border border-slate-800 rounded-xl p-4 text-center text-slate-400 text-xs ${className}`}
         data-testid="tdoa-alert-idle"
       >
         <Crosshair size={24} className="mx-auto mb-2 opacity-30 text-cyan-400" />
         <p className="font-medium text-slate-400">Acoustic Triangulation Standing By</p>
-        <p className="text-[11px] mt-1 text-slate-500">
+        <p className="text-[11px] mt-1 text-slate-400">
           Continuous cross-correlation between adjacent node pairs (Δt resolution: 1 ms)
         </p>
       </div>

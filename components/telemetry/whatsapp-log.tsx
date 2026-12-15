@@ -25,6 +25,7 @@ function formatTime(ts: string): string {
       minute: '2-digit',
       second: '2-digit',
       hour12: false,
+      timeZone: 'Africa/Johannesburg',
     });
   } catch {
     return ts;
@@ -36,7 +37,7 @@ export function WhatsappLog({ entries, maxHeight = '320px', className = '' }: Wh
     return (
       <div
         data-testid="whatsapp-log"
-        className={`flex flex-col items-center justify-center py-10 text-slate-500 ${className}`}
+        className={`flex flex-col items-center justify-center py-10 text-slate-400 ${className}`}
       >
         <MessageCircle size={28} className="mb-2 opacity-40" />
         <span className="text-sm">No dispatch logs recorded</span>
@@ -71,7 +72,7 @@ export function WhatsappLog({ entries, maxHeight = '320px', className = '' }: Wh
               {isDispatched ? (
                 <CheckCircle size={14} className="text-emerald-400" />
               ) : (
-                <XCircle size={14} className={isSuppressed ? 'text-amber-400' : 'text-slate-500'} />
+                <XCircle size={14} className={isSuppressed ? 'text-amber-400' : 'text-slate-400'} />
               )}
             </div>
 
@@ -81,12 +82,12 @@ export function WhatsappLog({ entries, maxHeight = '320px', className = '' }: Wh
                 <span className="font-semibold text-slate-200 truncate">
                   Ward {entry.ward_id} — {entry.alert_type}
                 </span>
-                <span className="text-slate-500 shrink-0 font-mono text-[11px]">
+                <span className="text-slate-400 shrink-0 font-mono text-[11px]">
                   {formatTime(entry.dispatched_at)}
                 </span>
               </div>
               <p className="text-slate-400 leading-relaxed break-words">{entry.message_text}</p>
-              <div className="flex items-center gap-3 mt-1.5 text-slate-500 text-[11px]">
+              <div className="flex items-center gap-3 mt-1.5 text-slate-400 text-[11px]">
                 <span>{entry.recipients_count} recipients</span>
                 {entry.whatsapp_message_id && (
                   <span className="text-emerald-500 font-mono text-[10px]">

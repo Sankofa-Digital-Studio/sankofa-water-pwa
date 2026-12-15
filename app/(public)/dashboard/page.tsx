@@ -260,12 +260,12 @@ export default function FinancialDashboardPage() {
                   Sankofa MVP-0 Commercial Delivery & Profitability Architecture
                 </h3>
                 <p className="text-xs text-slate-400 mt-1">
-                  Itemized turn-key delivery costs yielding a sustainable 40.0% net operating margin for Sankofa while sitting beneath municipal MFMA 3-quote procurement friction limits.
+                  Illustrative pilot pricing and direct delivery costs. The modelled margin depends on supplier quotes, field support costs and the final scope. Confirm the procurement route with the municipality.
                 </p>
               </div>
               <div className="flex items-center gap-3 shrink-0">
                 <span className="text-xs font-mono px-3 py-1 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-bold">
-                  Net Margin: 40.0% (+R 60,000)
+                  Contribution after direct costs: 40.0% (R 60,000)
                 </span>
               </div>
             </div>
@@ -284,7 +284,7 @@ export default function FinancialDashboardPage() {
               <div className="bg-slate-950/70 p-3.5 rounded-xl border border-emerald-900/40 bg-emerald-950/20">
                 <span className="text-xs text-emerald-300 block">Sankofa Net Profit</span>
                 <span className="text-base font-bold font-mono text-emerald-400 mt-0.5 block">R 60,000.00</span>
-                <span className="text-[10px] text-emerald-300 font-bold">40.0% Margin Guaranteed</span>
+                <span className="text-[10px] text-emerald-300 font-bold">40.0% modelled contribution</span>
               </div>
               <div className="bg-slate-950/70 p-3.5 rounded-xl border border-cyan-900/40 bg-cyan-950/20">
                 <span className="text-xs text-cyan-300 block">Municipal Water Saved (90d)</span>

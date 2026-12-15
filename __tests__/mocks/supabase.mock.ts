@@ -4,12 +4,12 @@
  */
 
 export interface MockSupabaseState {
-  data: any;
-  error: any;
+  data: unknown;
+  error: unknown;
   count: number | null;
-  rpcData: Record<string, any>;
-  rpcError: Record<string, any>;
-  user: any;
+  rpcData: Record<string, unknown>;
+  rpcError: Record<string, unknown>;
+  user: unknown;
 }
 
 const defaultState: MockSupabaseState = {
@@ -56,7 +56,7 @@ export const mockQueryBuilder = {
       error: currentState.error,
     })
   ),
-  then: jest.fn().mockImplementation((resolve) =>
+  then: jest.fn().mockImplementation((resolve: (result: unknown) => unknown) =>
     resolve({
       data: currentState.data,
       error: currentState.error,
@@ -82,7 +82,7 @@ export const mockAuth = {
   signOut: jest.fn().mockResolvedValue({ error: null }),
 };
 
-export const mockRpc = jest.fn().mockImplementation((fnName: string, args?: any) => {
+export const mockRpc = jest.fn().mockImplementation((fnName: string, args?: unknown) => {
   const customData = currentState.rpcData[fnName];
   const customError = currentState.rpcError[fnName];
 
@@ -122,17 +122,17 @@ export const mockSupabaseClient = {
 /**
  * Test utilities to control mock behavior
  */
-export function __setMockData(data: any, error: any = null) {
+export function __setMockData(data: unknown, error: unknown = null) {
   currentState.data = data;
   currentState.error = error;
 }
 
-export function __setMockRpc(fnName: string, data: any, error: any = null) {
+export function __setMockRpc(fnName: string, data: unknown, error: unknown = null) {
   if (data !== undefined) currentState.rpcData[fnName] = data;
   if (error !== undefined) currentState.rpcError[fnName] = error;
 }
 
-export function __setMockUser(user: any) {
+export function __setMockUser(user: unknown) {
   currentState.user = user;
 }
 

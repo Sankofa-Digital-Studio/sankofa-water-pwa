@@ -1,20 +1,29 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { createServerClient } from "@supabase/ssr";
+import { createServerClient, type CookieOptions } from "@supabase/ssr";
 
 /**
  * Routes that require an authenticated session.
  * Any path that starts with one of these prefixes will redirect
- * unauthenticated visitors to /login.
+ * unauthenticated visitors to /auth/login.
  */
-const PROTECTED_PREFIXES = ["/protected", "/dashboard", "/admin"] as const;
+const PROTECTED_PREFIXES = ["/field", "/dossiers", "/protected", "/dashboard", "/admin"] as const;
 
 /**
  * Routes that authenticated users should not visit
  * (e.g. login / signup → redirect to dashboard).
  */
-const AUTH_ROUTES = ["/login", "/signup", "/forgot-password"] as const;
+const AUTH_ROUTES = ["/auth/login", "/signup", "/forgot-password"] as const;
 
 export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const demo = process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_ALLOW_DEMO === 'true';
+  const protectedRoute = PROTECTED_PREFIXES.some(prefix => pathname === prefix || pathname.startsWith(prefix + '/'));
+  const login = () => {
+    const url = new URL('/auth/login', request.url);
+    url.searchParams.set('redirectTo', pathname);
+    return NextResponse.redirect(url);
+  };
+  const requireLogin = protectedRoute && !(demo && /^\/(field|dossiers)(\/|$)/.test(pathname));
   let supabaseResponse = NextResponse.next({
     request,
   });
@@ -26,7 +35,7 @@ export async function middleware(request: NextRequest) {
     console.warn(
       "[Middleware] Missing or placeholder Supabase credentials. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in .env.local"
     );
-    return supabaseResponse;
+    return requireLogin ? login() : supabaseResponse;
   }
 
   // ── Build Supabase SSR client ──────────────────────────────────────────────
@@ -40,7 +49,7 @@ export async function middleware(request: NextRequest) {
         getAll() {
           return request.cookies.getAll();
         },
-        setAll(cookiesToSet) {
+        setAll(cookiesToSet: { name: string; value: string; options: CookieOptions }[]) {
           // Set cookies on the request so server components can read them
           cookiesToSet.forEach(({ name, value }) =>
             request.cookies.set(name, value),
@@ -68,8 +77,6 @@ export async function middleware(request: NextRequest) {
     console.error("[Middleware] Error fetching Supabase user session:", err);
   }
 
-  const { pathname } = request.nextUrl;
-
   // ── Route guards ───────────────────────────────────────────────────────────
 
   // 1. Authenticated users visiting auth routes → redirect to dashboard
@@ -80,13 +87,7 @@ export async function middleware(request: NextRequest) {
   }
 
   // 2. Unauthenticated users visiting protected routes → redirect to login
-  if (!user && PROTECTED_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/login";
-    // Preserve the original destination so we can redirect back after login
-    url.searchParams.set("redirectTo", pathname);
-    return NextResponse.redirect(url);
-  }
+  if (!user && requireLogin) return login();
 
   // ── Pass through (with refreshed session cookies) ─────────────────────────
   return supabaseResponse;

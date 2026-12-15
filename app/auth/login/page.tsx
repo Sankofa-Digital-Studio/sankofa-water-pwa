@@ -20,7 +20,8 @@ import { Button } from '@/components/ui/button';
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectTo = searchParams?.get('redirect') || '/field';
+  const requested = searchParams?.get('redirectTo') ?? searchParams?.get('redirect') ?? '';
+  const redirectTo = /^\/(field|dossiers|dashboard|map)(\/[a-zA-Z0-9_-]+)*$/.test(requested) ? requested : '/field';
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -137,7 +138,7 @@ function LoginForm() {
               className={`flex-1 pb-1 text-xs font-semibold text-center border-b-2 transition-colors ${
                 !isMagicLink
                   ? 'border-amber-500 text-amber-400'
-                  : 'border-transparent text-slate-500 hover:text-slate-300'
+                  : 'border-transparent text-slate-400 hover:text-slate-300'
               }`}
             >
               Password Sign In
@@ -148,7 +149,7 @@ function LoginForm() {
               className={`flex-1 pb-1 text-xs font-semibold text-center border-b-2 transition-colors ${
                 isMagicLink
                   ? 'border-amber-500 text-amber-400'
-                  : 'border-transparent text-slate-500 hover:text-slate-300'
+                  : 'border-transparent text-slate-400 hover:text-slate-300'
               }`}
             >
               Magic Link OTP
@@ -176,10 +177,10 @@ function LoginForm() {
                   Municipal Email
                 </label>
                 <div className="relative">
-                  <Mail size={16} className="absolute left-3 top-3 text-slate-500" />
+                  <Mail size={16} className="absolute left-3 top-3 text-slate-400" />
                   <input
                     id="email"
-                    type="email"
+                    type="email" autoComplete="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -194,10 +195,10 @@ function LoginForm() {
                   Password
                 </label>
                 <div className="relative">
-                  <Lock size={16} className="absolute left-3 top-3 text-slate-500" />
+                  <Lock size={16} className="absolute left-3 top-3 text-slate-400" />
                   <input
                     id="password"
-                    type="password"
+                    type="password" autoComplete="current-password"
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -225,10 +226,10 @@ function LoginForm() {
                   Municipal Email
                 </label>
                 <div className="relative">
-                  <Mail size={16} className="absolute left-3 top-3 text-slate-500" />
+                  <Mail size={16} className="absolute left-3 top-3 text-slate-400" />
                   <input
                     id="magic-email"
-                    type="email"
+                    type="email" autoComplete="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -251,9 +252,9 @@ function LoginForm() {
             </form>
           )}
 
-          {/* Quick Demo Access */}
+          {process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_ALLOW_DEMO === 'true' && (
           <div className="pt-4 border-t border-slate-800/80 space-y-2">
-            <span className="text-[10px] text-slate-500 uppercase tracking-wider block text-center font-mono">
+            <span className="text-[10px] text-slate-400 uppercase tracking-wider block text-center font-mono">
               Testing & Evaluation
             </span>
             <button
@@ -264,12 +265,12 @@ function LoginForm() {
               <Wrench size={13} />
               <span>Continue with Field Technician Demo Access</span>
             </button>
-          </div>
+          </div>)}
         </div>
 
         {/* Security & POPIA notice */}
-        <p className="text-[11px] text-slate-500 text-center leading-relaxed">
-          Authorized personnel only. Access logs are cryptographically hashed and retained under POPIA Section 19 security safeguards.
+        <p className="text-[11px] text-slate-400 text-center leading-relaxed">
+          Authorised personnel only. Sign out before handing over a shared device.
         </p>
       </div>
     </div>

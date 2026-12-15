@@ -140,6 +140,8 @@ export function TransientBurstWalkthrough() {
   const [selectedMilestoneIndex, setSelectedMilestoneIndex] = useState<number>(0);
   const activeMilestone = MILESTONES[selectedMilestoneIndex];
 
+  if (!activeMilestone) return null;
+
   return (
     <Card className="bg-slate-900 border-slate-800 shadow-2xl overflow-hidden print:border-slate-700">
       {/* Card Header */}
@@ -346,7 +348,7 @@ export function TransientBurstWalkthrough() {
         <div className="flex items-center justify-between pt-4 border-t border-slate-800 gap-2">
           <Button
             type="button"
-            variant="outline"
+            variant="secondary"
             size="sm"
             onClick={() => setSelectedMilestoneIndex((prev) => Math.max(0, prev - 1))}
             disabled={selectedMilestoneIndex === 0}
@@ -361,7 +363,7 @@ export function TransientBurstWalkthrough() {
 
           <Button
             type="button"
-            variant="default"
+            variant="primary"
             size="sm"
             onClick={() =>
               setSelectedMilestoneIndex((prev) =>

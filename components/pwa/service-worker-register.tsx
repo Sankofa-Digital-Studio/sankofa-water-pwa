@@ -1,33 +1,23 @@
 "use client";
+import { useEffect, useState } from "react";
 
-import { useEffect } from "react";
-
-/**
- * ServiceWorkerRegister
- * Registers the PWA service worker in production environments.
- * Listens for updates and provides background caching for field operations.
- */
 export function ServiceWorkerRegister() {
+  const [waiting, setWaiting] = useState<ServiceWorker | null>(null);
   useEffect(() => {
-    if (
-      typeof window !== "undefined" &&
-      "serviceWorker" in navigator &&
-      process.env.NODE_ENV === "production"
-    ) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker
-          .register("/sw.js", { scope: "/" })
-          .then((registration) => {
-            if (process.env.NODE_ENV === "development") {
-              console.log("[PWA] Service Worker registered with scope:", registration.scope);
-            }
-          })
-          .catch((error) => {
-            console.error("[PWA] Service Worker registration failed:", error);
-          });
-      });
-    }
+    if (!("serviceWorker" in navigator) || process.env.NODE_ENV !== "production") return;
+    let active = true;
+    navigator.serviceWorker.register("/sw.js", { scope: "/" }).then(reg => {
+      function check() {
+        if (active && reg.waiting && navigator.serviceWorker.controller) setWaiting(reg.waiting);
+      }
+      check();
+      reg.addEventListener("updatefound", () => reg.installing?.addEventListener("statechange", check));
+    }).catch(() => console.warn("Offline support unavailable"));
+    return () => { active = false; };
   }, []);
-
-  return null;
+  if (!waiting) return null;
+  return <button className="fixed bottom-4 left-4 z-50 rounded-lg bg-sky-800 p-4 text-white" onClick={() => {
+    navigator.serviceWorker.addEventListener("controllerchange", () => location.reload(), { once: true });
+    waiting.postMessage("APPLY_UPDATE");
+  }}>Update and reload</button>;
 }

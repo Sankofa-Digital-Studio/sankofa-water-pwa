@@ -35,7 +35,7 @@ export function Sparkline({
   const polyline = points.map((p) => `${p.x},${p.y}`).join(' ');
 
   // Build gradient stops based on colorFn
-  const lastVal = values[values.length - 1];
+  const lastVal = values[values.length - 1] ?? 0;
   const strokeColor = colorFn(lastVal);
 
   return (

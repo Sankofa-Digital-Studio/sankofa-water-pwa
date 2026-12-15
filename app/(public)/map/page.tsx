@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Activity,
   AlertTriangle,
@@ -43,7 +43,7 @@ const DEFAULT_DISPATCH_LOGS: AlertDispatchLogItem[] = [
     ward_id: 31,
     alert_type: 'SYSTEM_BOOT',
     message_text: 'Sankofa GIS Engine telemetry stream connected: 10 LoRaWAN edge nodes online',
-    dispatched_at: new Date(Date.now() - 3600000).toISOString(),
+    dispatched_at: '2026-01-01T08:00:00.000Z',
     recipients_count: 0,
     whatsapp_message_id: null,
   },
@@ -226,7 +226,18 @@ export default function GisCommandCenterPage() {
     setWhatsappLogs(DEFAULT_DISPATCH_LOGS);
   };
 
-  const ward31Locked = !!wardLocks[31] && wardLocks[31].expiresAt > Date.now();
+  const lock = wardLocks[31];
+  useEffect(() => {
+    if (!lock) return;
+    const timer = window.setTimeout(() => setWardLocks(current => {
+      if (current[31] !== lock) return current;
+      const next = { ...current };
+      delete next[31];
+      return next;
+    }), Math.max(0, lock.expiresAt - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [lock]);
+  const ward31Locked = Boolean(lock);
 
   return (
     <div className="space-y-6 pb-12">
@@ -236,7 +247,7 @@ export default function GisCommandCenterPage() {
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
             <span className="font-mono text-xs uppercase font-bold text-amber-400 tracking-wider">
-              Live GIS Command Center
+              Network incident simulator
             </span>
           </div>
           <h1 className="text-xl sm:text-2xl font-black text-white">

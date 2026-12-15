@@ -165,6 +165,8 @@ export function PilotSimulatorCard() {
     setCurrentStepIndex(0);
   };
 
+  if (!activeStep) return null;
+
   return (
     <Card className="bg-slate-900 border-slate-800 shadow-2xl overflow-hidden print:border-slate-700">
       <CardHeader className="bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 border-b border-slate-800 p-6 sm:p-8">
@@ -180,7 +182,7 @@ export function PilotSimulatorCard() {
             </div>
             <h2 className="text-xl sm:text-2xl font-black text-white flex items-center gap-2.5">
               <Sparkles className="text-amber-400 shrink-0" size={24} />
-              Supervised Alert-to-Repair Live Pilot Simulator
+              Alert-to-repair simulation
             </h2>
             <p className="text-xs sm:text-sm text-slate-300 font-light mt-1 max-w-3xl leading-relaxed">
               Demonstrates the complete end-to-end operational cycle that turns undetected subterranean water loss into verified MFMA expenditure reconciliation.
@@ -190,7 +192,7 @@ export function PilotSimulatorCard() {
           <div className="flex items-center gap-2 self-start md:self-center shrink-0">
             <Button
               type="button"
-              variant="outline"
+              variant="secondary"
               size="sm"
               onClick={handleReset}
               className="text-xs border-slate-700 hover:bg-slate-800"
@@ -227,7 +229,7 @@ export function PilotSimulatorCard() {
                   key={s.step}
                   type="button"
                   onClick={() => setCurrentStepIndex(idx)}
-                  aria-label={`Step ${s.step}: ${s.title}`}
+                  title={s.title}
                   aria-current={isCurrent ? 'step' : undefined}
                   className="relative z-10 flex flex-col items-center group focus:outline-none"
                 >
@@ -250,7 +252,7 @@ export function PilotSimulatorCard() {
 
                   {/* Step Label beneath circle (Clear, concise, no overflow) */}
                   <span
-                    className={`mt-2 font-mono text-[11px] sm:text-xs font-semibold text-center hidden sm:block ${
+                    className={`mt-2 font-mono text-[11px] sm:text-xs font-semibold text-center sr-only sm:not-sr-only ${
                       isCurrent
                         ? 'text-amber-300 font-bold'
                         : isCompleted
@@ -395,7 +397,7 @@ export function PilotSimulatorCard() {
                 <span className="font-mono font-bold text-emerald-400">R 28,576.80</span>
               </div>
               <div className="bg-slate-950 p-2.5 rounded border border-slate-800">
-                <span className="text-slate-400 block">Disbursement Approved</span>
+                <span className="text-slate-400 block">Example disbursement</span>
                 <span className="font-mono font-bold text-amber-400">R 8,500.00 (Plumber Civil)</span>
               </div>
             </div>
@@ -405,7 +407,7 @@ export function PilotSimulatorCard() {
         {/* Step Navigation Controls */}
         <div className="flex items-center justify-between pt-4 border-t border-slate-800">
           <Button
-            variant="outline"
+            variant="secondary"
             size="sm"
             onClick={handlePrevStep}
             disabled={currentStepIndex === 0}
@@ -420,20 +422,20 @@ export function PilotSimulatorCard() {
 
           {currentStepIndex < PILOT_STEPS.length - 1 ? (
             <Button
-              variant="default"
+              variant="primary"
               size="sm"
               onClick={handleNextStep}
-              className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs"
+              className="font-bold text-xs"
             >
               Advance Simulation
               <ArrowRight size={14} className="ml-1.5" />
             </Button>
           ) : (
             <Button
-              variant="default"
+              variant="primary"
               size="sm"
               onClick={handleReset}
-              className="bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs"
+              className="font-bold text-xs"
             >
               Restart Simulation
               <RotateCcw size={14} className="ml-1.5" />

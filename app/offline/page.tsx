@@ -20,8 +20,7 @@ export default function OfflinePage() {
         </h1>
 
         <p className="mt-3 text-sm leading-relaxed text-slate-400">
-          You are currently operating without network connectivity. Local data and queued
-          telemetry logs remain safely stored on this device.
+          You are offline. Saved reports stay on this device. Reconnect, then reopen Field reports with the same account to sync.
         </p>
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">

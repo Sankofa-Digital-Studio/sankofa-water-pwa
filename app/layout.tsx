@@ -1,29 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
 import "@/app/globals.css";
 import { ServiceWorkerRegister } from "@/components/pwa/service-worker-register";
-
-/* ── Fonts ──────────────────────────────────────────────────────────────── */
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  display: "swap",
-});
 
 /* ── Metadata ───────────────────────────────────────────────────────────── */
 export const metadata: Metadata = {
   title: {
-    default: "Sankofa Water",
-    template: "%s | Sankofa Water",
+    default: "Civic Verify",
+    template: "%s | Civic Verify",
   },
   description:
-    "Real-time water infrastructure monitoring for the Matjhabeng Local Municipality. Track sensor readings, manage alerts, and respond to outages.",
+    "A proposed municipal water-loss pilot for Matjhabeng. Explore simulated pressure alerts, field evidence and response economics.",
   keywords: [
     "water",
     "IoT",
@@ -56,16 +42,14 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_ZA",
     url: process.env["NEXT_PUBLIC_APP_URL"] ?? "https://sankofa-water.vercel.app",
-    siteName: "Sankofa Water",
-    title: "Sankofa Water — Matjhabeng Infrastructure Monitoring",
+    siteName: "Civic Verify",
+    title: "Civic Verify — Matjhabeng Infrastructure Monitoring",
     description:
-      "Real-time water infrastructure monitoring for the Matjhabeng Local Municipality.",
+      "Explore a simulated water network incident and the proposed Matjhabeng pilot.",
     images: [
       {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "Sankofa Water Dashboard",
+        url: "/screenshots/desktop-dashboard.png",
+        alt: "Civic Verify Dashboard",
       },
     ],
   },
@@ -73,10 +57,10 @@ export const metadata: Metadata = {
   // Twitter
   twitter: {
     card: "summary_large_image",
-    title: "Sankofa Water",
+    title: "Civic Verify",
     description:
-      "Real-time water infrastructure monitoring for the Matjhabeng Local Municipality.",
-    images: ["/og-image.png"],
+      "Explore a simulated water network incident and the proposed Matjhabeng pilot.",
+    images: ["/screenshots/desktop-dashboard.png"],
   },
 
   // Robots
@@ -108,14 +92,14 @@ export default function RootLayout({
   return (
     <html
       lang="en-ZA"
-      className={`${inter.variable} ${jetbrainsMono.variable} dark`}
+      className={"dark"}
       suppressHydrationWarning
     >
       <head>
         {/* Apple-specific PWA meta */}
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="apple-mobile-web-app-title" content="Sankofa Water" />
+        <meta name="apple-mobile-web-app-title" content="Civic Verify" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="format-detection" content="telephone=no" />
       </head>

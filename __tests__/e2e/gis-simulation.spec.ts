@@ -9,7 +9,7 @@ test.describe('GIS Command Center Simulation (gis-simulation.spec.ts)', () => {
 
     // Verify Node 101 status is updated to HAMMER_SURGE
     const nodeStatus = page.locator('[data-testid="node-status-101"]');
-    await expect(nodeStatus).toHaveText('HAMMER_SURGE');
+    await expect(nodeStatus).toHaveText('Hammer Surge');
 
     // Verify Meta WhatsApp Cloud dispatch log entry
     const waLog = page.locator('[data-testid="whatsapp-log"]');
@@ -32,6 +32,7 @@ test.describe('GIS Command Center Simulation (gis-simulation.spec.ts)', () => {
   });
 
   test('Ward lock expires after 4 hours (simulated)', async ({ page }) => {
+    await page.clock.install();
     await page.goto('/map');
     await page.click('button:has-text("Simulate 11.8 Bar")');
 
@@ -43,10 +44,12 @@ test.describe('GIS Command Center Simulation (gis-simulation.spec.ts)', () => {
       const lockElement = document.querySelector('[data-testid="ward-lock-31"]');
       if (!lockElement) return null;
       const attr = lockElement.getAttribute('data-expires-at');
-      return attr ? Number(attr) : Date.now() + 4 * 3600 * 1000;
+      return attr ? Number(attr) : null;
     });
 
     expect(typeof lockExpiresAt).toBe('number');
     expect(lockExpiresAt).toBeGreaterThan(Date.now());
+    await page.clock.fastForward(4 * 3600 * 1000 + 1000);
+    await expect(wardLock).toContainText('Alerts Ready');
   });
 });

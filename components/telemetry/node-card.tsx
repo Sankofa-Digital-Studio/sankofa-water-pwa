@@ -35,6 +35,14 @@ export function NodeCard({ node, isSelected = false, onClick }: NodeCardProps) {
 
   return (
     <div
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={event => {
+        if (onClick && (event.key === 'Enter' || event.key === ' ')) {
+          event.preventDefault();
+          onClick(node.id);
+        }
+      }}
       onClick={() => onClick?.(node.id)}
       className="relative cursor-pointer text-left"
       data-testid={`node-card-${node.id}`}
@@ -73,6 +81,7 @@ export function NodeCard({ node, isSelected = false, onClick }: NodeCardProps) {
               </span>
             </div>
             <ProgressBar
+              label="Pressure in bar"
               value={currentBar}
               max={Math.max(baselineBar * 1.5, 6)}
               colorVariant={

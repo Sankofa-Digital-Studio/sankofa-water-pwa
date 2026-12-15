@@ -1,7 +1,6 @@
+import { z } from 'zod';
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient, createAdminClient } from '@/lib/supabase/server';
-import { GEOFENCE_RADIUS_METERS } from '@/lib/constants/config';
-import { AdvanceStageRequest } from '@/types/tickets.types';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,6 +27,10 @@ export async function GET(req: NextRequest) {
     const wardParam = searchParams.get('ward');
     const statusParam = searchParams.get('status');
 
+    const status = z.enum(['OPEN','STAGE_1_EXCAVATED','STAGE_2_REPAIRED','AUTHORIZED_FOR_PAYMENT','CLOSED']).nullable().safeParse(statusParam);
+    if (!status.success || searchParams.getAll('status').length > 1) {
+        return NextResponse.json({ code: 'INVALID_STATUS' }, { status: 400 });
+    }
     let query = supabase
       .from('repair_tickets')
       .select(`
@@ -43,9 +46,7 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    if (statusParam) {
-      query = query.eq('status', statusParam);
-    }
+    if (status.data) query = query.eq('status', status.data);
 
     const { data, error } = await query;
 
@@ -56,10 +57,10 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    return NextResponse.json({ tickets: data || [], total: (data || []).length }, { status: 200 });
-  } catch (err: any) {
+    return NextResponse.json({ actor: user.id, role: user.app_metadata?.role, tickets: data || [], total: (data || []).length }, { headers: { 'Cache-Control': 'no-store' } });
+  } catch (err) {
     return NextResponse.json(
-      { error: err.message || 'Unexpected server error', code: 'TICKETS_INTERNAL_ERROR' },
+      { error: (err instanceof Error && err.message) || 'Unexpected server error', code: 'TICKETS_INTERNAL_ERROR' },
       { status: 500 }
     );
   }
@@ -85,7 +86,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Role check: admin, supervisor, engineer
-    const userRole = (user.app_metadata?.role as string) || (user.user_metadata?.role as string) || '';
+    const userRole = (user.app_metadata?.role as string) || '';
     const allowedRoles = ['admin', 'supervisor', 'engineer'];
 
     if (!allowedRoles.includes(userRole.toLowerCase())) {
@@ -98,25 +99,31 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = await req.json();
-    const { wardId, suburb, pipeSpec, estimatedFlowKlHr, source } = body;
-
-    if (!wardId || !suburb) {
-      return NextResponse.json(
-        { error: 'wardId and suburb are required fields', code: 'BAD_REQUEST' },
-        { status: 400 }
-      );
-    }
+    const input = z.object({
+      wardId: z.number().int().positive(),
+      suburb: z.string().trim().min(1).max(150),
+      pipeSpec: z.string().max(250).nullable().optional(),
+      estimatedFlowKlHr: z.number().nonnegative().max(99999.999).nullable().optional(),
+      source: z.enum(['LORA_TDOA','UAV_NDVI','SAR_POI','MANUAL']).optional(),
+      assignedTo: z.string().uuid(),
+      targetLat: z.number().min(-90).max(90),
+      targetLng: z.number().min(-180).max(180),
+    }).strict().safeParse(await req.json().catch(() => null));
+    if (!input.success) return NextResponse.json({ code: 'BAD_REQUEST' }, { status: 400 });
+    const { wardId, suburb, pipeSpec, estimatedFlowKlHr, source, assignedTo, targetLat, targetLng } = input.data;
 
     const adminSupabase = createAdminClient();
-    const { data, error } = await (adminSupabase.from('repair_tickets') as any)
+    const { data, error } = await adminSupabase.from('repair_tickets')
       .insert({
         ward_id: wardId,
         suburb,
         pipe_spec: pipeSpec || null,
-        estimated_flow_kl_hr: estimatedFlowKlHr ? parseFloat(estimatedFlowKlHr) : null,
+        estimated_flow_kl_hr: estimatedFlowKlHr ?? null,
         source: source || 'MANUAL',
         status: 'OPEN',
+        assigned_to: assignedTo,
+        field_target_lat: targetLat,
+        field_target_lng: targetLng,
       })
       .select()
       .single();
@@ -129,179 +136,65 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json({ ticket: data }, { status: 201 });
-  } catch (err: any) {
+  } catch (err) {
     return NextResponse.json(
-      { error: err.message || 'Unexpected server error', code: 'CREATE_TICKET_INTERNAL_ERROR' },
+      { error: (err instanceof Error && err.message) || 'Unexpected server error', code: 'CREATE_TICKET_INTERNAL_ERROR' },
       { status: 500 }
     );
   }
 }
 
-/**
- * PATCH /api/v1/tickets
- * Advances a ticket stage with SERVER-SIDE geofence verification using PostGIS `validate_stage_geofence` RPC.
- * NOT a client-side check.
- */
-export async function PATCH(req: NextRequest) {
+
+const stageEvidence = z.object({
+  ticketId: z.string().uuid(),
+  eventId: z.string().uuid(),
+  targetStage: z.union([z.literal(1), z.literal(2)]),
+  lat: z.number().finite().min(-90).max(90),
+  lng: z.number().finite().min(-180).max(180),
+  accuracyM: z.number().finite().min(0).max(15),
+});
+
+export function PATCH(req: NextRequest) {
+  return submitEvidence(req, false);
+}
+
+// Approval has its own verb and is independently authorised inside the RPC.
+export function PUT(req: NextRequest) {
+  return submitEvidence(req, true);
+}
+
+async function submitEvidence(req: NextRequest, approval: boolean) {
+  const headers = { 'Cache-Control': 'no-store' };
+  const schema = approval ? stageEvidence.extend({ targetStage: z.literal(3) }) : stageEvidence;
+  const payload = schema.safeParse(await req.json().catch(() => null));
+  if (!payload.success) {
+    return NextResponse.json({ code: 'INVALID_FIELD_EVIDENCE' }, { status: 400, headers });
+  }
+
   try {
     const supabase = await createServerClient();
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) {
-      return NextResponse.json(
-        { error: 'Unauthorized: authentication required to advance ticket stages', code: 'UNAUTHORIZED' },
-        { status: 401 }
-      );
+      return NextResponse.json({ code: 'FIELD_AUTH_REQUIRED' }, { status: 401, headers });
     }
-
-    const body: AdvanceStageRequest = await req.json();
-    const { ticketId, targetStage, lat, lng, accuracyM, photoUrl } = body;
-
-    if (!ticketId || !targetStage || lat === undefined || lng === undefined) {
-      return NextResponse.json(
-        {
-          error: 'ticketId, targetStage (1-3), lat, and lng are required',
-          code: 'BAD_REQUEST',
-        },
-        { status: 400 }
-      );
+    const actor = req.headers.get('X-Field-Actor');
+    if (actor && actor !== user.id) return NextResponse.json({ code: 'SESSION_CHANGED' }, { status: 403, headers });
+    const { ticketId, eventId, targetStage, lat, lng, accuracyM } = payload.data;
+    if (targetStage === 3 && !['admin','supervisor'].includes(user.app_metadata?.role)) {
+      return NextResponse.json({ code: 'FIELD_ACCESS_DENIED' }, { status: 403, headers });
     }
-
-    if (![1, 2, 3].includes(targetStage)) {
-      return NextResponse.json(
-        {
-          error: 'targetStage must be 1 (Excavation), 2 (Repair), or 3 (Reinstatement)',
-          code: 'INVALID_STAGE',
-        },
-        { status: 400 }
-      );
+    const { data, error } = await supabase.rpc('record_field_stage', {
+      p_ticket_id: ticketId, p_event_id: eventId, p_stage: targetStage,
+      p_lat: lat, p_lng: lng, p_accuracy: accuracyM,
+    });
+    if (error) {
+      if (error.code === '42501') return NextResponse.json({ code: 'FIELD_ACCESS_DENIED' }, { status: 403, headers });
+      if (error.code === '23505') return NextResponse.json({ code: 'FIELD_CONFLICT' }, { status: 409, headers });
+      if (error.code === '22023') return NextResponse.json({ code: 'FIELD_EVIDENCE_REJECTED' }, { status: 422, headers });
+      return NextResponse.json({ code: 'FIELD_WRITES_UNAVAILABLE' }, { status: 503, headers });
     }
-
-    const adminSupabase = createAdminClient();
-
-    // 1. Verify Ticket Exists
-    const { data: ticket, error: ticketErr } = await adminSupabase
-      .from('repair_tickets')
-      .select('id, status, ward_id')
-      .eq('id', ticketId)
-      .maybeSingle();
-
-    if (ticketErr || !ticket) {
-      return NextResponse.json(
-        { error: 'Repair ticket not found', code: 'NOT_FOUND' },
-        { status: 404 }
-      );
-    }
-
-    // 2. SERVER-SIDE GEOFENCE VALIDATION via PostGIS RPC: validate_stage_geofence
-    // PostGIS function returns TABLE(is_valid BOOLEAN, distance_m NUMERIC)
-    const { data: geofenceResult, error: geoErr } = await adminSupabase.rpc(
-      'validate_stage_geofence',
-      {
-        p_ticket_id: ticketId,
-        p_lat: lat,
-        p_lng: lng,
-      }
-    );
-
-    if (geoErr) {
-      return NextResponse.json(
-        {
-          error: `Geofence verification RPC failed: ${geoErr.message}`,
-          code: 'GEOFENCE_RPC_ERROR',
-        },
-        { status: 500 }
-      );
-    }
-
-    const geoRow = Array.isArray(geofenceResult) ? geofenceResult[0] : geofenceResult;
-    const isValid = geoRow?.is_valid === true;
-    const distanceM = geoRow?.distance_m !== undefined ? parseFloat(geoRow.distance_m) : 999.0;
-
-    // Fail if outside the 15.0m threshold
-    if (!isValid || distanceM > GEOFENCE_RADIUS_METERS) {
-      return NextResponse.json(
-        {
-          error: `Contractor GPS position (${lat}, ${lng}) is outside required 15m geofence radius. Measured distance: ${distanceM.toFixed(1)}m.`,
-          code: 'GEOFENCE_BREACH',
-          distanceMeters: distanceM,
-          geofenceRadiusMeters: GEOFENCE_RADIUS_METERS,
-        },
-        { status: 400 }
-      );
-    }
-
-    // 3. Record stage completion proof with GPS coordinates & distance
-    const { data: completionData, error: completionErr } = await (adminSupabase.from('ticket_stage_completions') as any)
-      .upsert(
-        {
-          ticket_id: ticketId,
-          stage_num: targetStage,
-          gps_lat: lat,
-          gps_lng: lng,
-          gps_accuracy_m: accuracyM || null,
-          distance_to_target_m: distanceM,
-          photo_url: photoUrl || null,
-          completed_by: user.id,
-        },
-        { onConflict: 'ticket_id,stage_num' }
-      )
-      .select()
-      .single();
-
-    if (completionErr) {
-      return NextResponse.json(
-        {
-          error: `Failed to record stage completion: ${completionErr.message}`,
-          code: 'STAGE_COMPLETION_ERROR',
-        },
-        { status: 500 }
-      );
-    }
-
-    // 4. Advance ticket status accordingly
-    const nextStatusMap: Record<number, string> = {
-      1: 'STAGE_1_EXCAVATED',
-      2: 'STAGE_2_REPAIRED',
-      3: 'AUTHORIZED_FOR_PAYMENT',
-    };
-
-    const newStatus = nextStatusMap[targetStage] || ticket.status;
-
-    const { data: updatedTicket, error: updateErr } = await adminSupabase
-      .from('repair_tickets')
-      .update({
-        status: newStatus,
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', ticketId)
-      .select()
-      .single();
-
-    if (updateErr) {
-      return NextResponse.json(
-        { error: updateErr.message, code: 'UPDATE_TICKET_ERROR' },
-        { status: 500 }
-      );
-    }
-
-    return NextResponse.json(
-      {
-        success: true,
-        ticket: updatedTicket,
-        stageCompletion: completionData,
-        geofenceVerified: true,
-        distanceMeters: distanceM,
-      },
-      { status: 200 }
-    );
-  } catch (err: any) {
-    return NextResponse.json(
-      { error: err.message || 'Unexpected server error', code: 'ADVANCE_STAGE_INTERNAL_ERROR' },
-      { status: 500 }
-    );
+    return NextResponse.json(data, { headers });
+  } catch {
+    return NextResponse.json({ code: 'FIELD_WRITES_UNAVAILABLE' }, { status: 503, headers });
   }
 }

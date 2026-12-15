@@ -23,11 +23,11 @@ export async function GET(_req: NextRequest) {
 
   return NextResponse.json(
     {
-      status: 'ok',
+      status: supabaseConnected ? 'ok' : 'unavailable',
       timestamp,
       version: '1.0.0',
       supabase_connected: supabaseConnected,
     },
-    { status: 200 }
+    { status: supabaseConnected ? 200 : 503 }
   );
 }
