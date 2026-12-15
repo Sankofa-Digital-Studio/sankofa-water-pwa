@@ -7,6 +7,17 @@ for (const name of ['ReadableStream', 'WritableStream', 'TransformStream', 'Text
 }
 Object.assign(globalThis, { TextDecoder, TextEncoder, setImmediate, clearImmediate });
 
+// jsdom does not expose Node's structuredClone; Edge primitives require it at load time.
+if (typeof globalThis.structuredClone !== 'function') {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const v8 = require('node:v8') as typeof import('node:v8');
+  Object.defineProperty(globalThis, 'structuredClone', {
+    value: <T>(value: T): T => v8.deserialize(v8.serialize(value)) as T,
+    configurable: true,
+    writable: true,
+  });
+}
+
 // Load only after installing the Web APIs needed by Edge primitives.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const edge = require('next/dist/compiled/@edge-runtime/primitives');
