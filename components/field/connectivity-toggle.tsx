@@ -30,6 +30,7 @@ export function ConnectivityToggle({
         <button
           type="button"
           role="switch"
+          aria-label="Simulated connectivity"
           aria-checked={isOnline}
           onClick={() => onToggle(!isOnline)}
           className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-amber-500 ${
@@ -49,24 +50,24 @@ export function ConnectivityToggle({
             {isOnline ? (
               <>
                 <Wifi size={14} className="text-emerald-400" />
-                <span className="text-emerald-400">Live Cellular / Wi-Fi</span>
+                <span className="text-emerald-400">Simulated online</span>
               </>
             ) : (
               <>
                 <WifiOff size={14} className="text-amber-400" />
-                <span className="text-amber-400">Offline Field Mode</span>
+                <span className="text-amber-400">Simulated offline</span>
               </>
             )}
           </div>
           <span className="text-[10px] text-slate-400">
-            {isOnline ? 'Direct Supabase Realtime sync' : 'IndexedDB local fallback enabled'}
+            {isOnline ? 'Temporary demo session' : 'Field changes are paused'}
           </span>
         </div>
       </div>
 
-      {/* IndexedDB Queue badge + manual sync */}
+      {/* Show queue controls only when a caller provides a sync action. */}
       <div className="flex items-center gap-2">
-        <div
+        {onSyncNow && <div
           className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-mono font-bold border ${
             queuedCount > 0
               ? 'bg-amber-500/10 border-amber-500/40 text-amber-400'
@@ -77,7 +78,7 @@ export function ConnectivityToggle({
           <Database size={12} />
           <span>{queuedCount}</span>
           <span className="text-[10px] font-normal text-slate-400">queued</span>
-        </div>
+        </div>}
 
         {isOnline && queuedCount > 0 && onSyncNow && (
           <button

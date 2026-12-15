@@ -18,40 +18,25 @@ export default async function ProtectedLayout({
 }: {
   children: React.ReactNode;
 }) {
-  let userEmail = 'operator@matjhabeng.gov.za';
-  let isAuthenticated = false;
-
+  const demo = process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_ALLOW_DEMO === 'true';
+  let user = null;
   try {
-    const supabase = await createServerClient();
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
-
-    if (session?.user) {
-      isAuthenticated = true;
-      userEmail = session.user.email || userEmail;
-    } else if (
-      process.env.NODE_ENV !== 'test' &&
-      process.env.NEXT_PUBLIC_ALLOW_DEMO !== 'true'
-    ) {
-      redirect('/auth/login');
-    }
-  } catch (error) {
-    if ((error as { digest?: string })?.digest?.startsWith('NEXT_REDIRECT')) {
-      throw error;
-    }
-    // If env vars are completely missing or auth check fails in strict mode
-    if (process.env.NODE_ENV !== 'test' && process.env.NEXT_PUBLIC_ALLOW_DEMO !== 'true') {
-      redirect('/auth/login');
-    }
+    const client = await createServerClient();
+    const { data, error } = await client.auth.getUser();
+    if (!error) user = data.user;
+  } catch {
+    // Fail closed when identity cannot be verified.
   }
+  if (!user && !demo) redirect('/auth/login');
+  const isAuthenticated = Boolean(user);
+  const userEmail = user ? user.email || 'Verified operator' : 'Local demo';
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100 font-sans selection:bg-amber-500 selection:text-slate-950">
       {/* Protected Header */}
       <header className="sticky top-0 z-40 bg-slate-900/95 backdrop-blur border-b border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 gap-4">
+          <div className="flex items-center justify-between min-h-16 flex-wrap gap-2 py-2">
             {/* Left Brand & Back Link */}
             <div className="flex items-center gap-4">
               <Link
@@ -78,7 +63,7 @@ export default async function ProtectedLayout({
             </div>
 
             {/* Middle Nav Links */}
-            <nav className="flex items-center gap-1 text-xs font-medium">
+            <nav className="flex flex-wrap items-center gap-1 text-xs font-medium">
               <Link
                 href="/field"
                 className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-slate-200 hover:text-white hover:bg-slate-800 border border-transparent hover:border-slate-700 transition-colors"
@@ -105,13 +90,19 @@ export default async function ProtectedLayout({
                 </span>
               </div>
 
-              <Link
-                href="/auth/login"
+              <form action={async () => {
+                'use server';
+                const client = await createServerClient();
+                const { error } = await client.auth.signOut({ scope: 'local' });
+                if (error) throw new Error('Sign out failed. Retry before leaving this device.');
+                redirect('/auth/login');
+              }}>
+              <button type="submit"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-950/60 hover:text-rose-300 border border-slate-700 hover:border-rose-800 text-slate-300 transition-colors font-medium text-xs"
               >
                 <LogOut size={13} />
                 <span>Sign Out</span>
-              </Link>
+              </button></form>
             </div>
           </div>
         </div>

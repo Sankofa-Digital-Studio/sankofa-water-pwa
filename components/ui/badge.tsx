@@ -4,7 +4,7 @@ export interface BadgeProps {
   variant: 'nominal' | 'surge' | 'depressurized' | 'filtered' | 'info';
   label?: string;
   children?: React.ReactNode;
-  className?: string;
+  className?: string | undefined;
 }
 
 const variantConfig: Record<

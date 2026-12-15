@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 test('records a district baseline, saves it and exports the worksheet', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Open pilot evidence worksheet' }).click();
+  await page.waitForURL('**/pilot-evidence', { timeout: 90000 });
   await expect(page.getByRole('heading', { name: 'Pilot evidence worksheet' })).toBeVisible();
 
   const baseline = page.getByRole('region', { name: 'District water-loss baseline' });

@@ -1,48 +1,28 @@
-// Polyfill Web APIs for jsdom environment using Next.js compiled primitives
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const { TextDecoder, TextEncoder } = require('util');
-// @ts-ignore
-global.TextDecoder = TextDecoder;
-// @ts-ignore
-global.TextEncoder = TextEncoder;
-// Next's Edge primitives expect the standard text streams, which jsdom omits.
-const { ReadableStream, TransformStream, WritableStream, TextDecoderStream, TextEncoderStream } = require('node:stream/web');
-const { runInThisContext } = require('node:vm');
-Object.assign(globalThis, {
-  ReadableStream,
-  TransformStream,
-  WritableStream,
-  TextDecoderStream,
-  TextEncoderStream,
-  structuredClone: runInThisContext('structuredClone'),
-});
-if (typeof global.setImmediate === 'undefined') {
-  // @ts-ignore
-  global.setImmediate = (fn: (...args: any[]) => void, ...args: any[]) => setTimeout(fn, 0, ...args);
+import { TextDecoder, TextEncoder } from 'node:util';
+import * as webStreams from 'node:stream/web';
+import { setImmediate, clearImmediate } from 'node:timers';
+
+for (const name of ['ReadableStream', 'WritableStream', 'TransformStream', 'TextEncoderStream', 'TextDecoderStream'] as const) {
+  if (globalThis[name] === undefined) Object.defineProperty(globalThis, name, { value: webStreams[name], configurable: true });
 }
-if (typeof global.clearImmediate === 'undefined') {
-  // @ts-ignore
-  global.clearImmediate = (id: any) => clearTimeout(id);
+Object.assign(globalThis, { TextDecoder, TextEncoder, setImmediate, clearImmediate });
+
+// jsdom does not expose Node's structuredClone; Edge primitives require it at load time.
+if (typeof globalThis.structuredClone !== 'function') {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const v8 = require('node:v8') as typeof import('node:v8');
+  Object.defineProperty(globalThis, 'structuredClone', {
+    value: <T>(value: T): T => v8.deserialize(v8.serialize(value)) as T,
+    configurable: true,
+    writable: true,
+  });
 }
 
+// Load only after installing the Web APIs needed by Edge primitives.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const { Request: EdgeRequest, Response: EdgeResponse, Headers: EdgeHeaders, FormData: EdgeFormData } = require('next/dist/compiled/@edge-runtime/primitives');
-
-if (typeof global.Request === 'undefined') {
-  // @ts-ignore
-  global.Request = EdgeRequest;
-}
-if (typeof global.Response === 'undefined') {
-  // @ts-ignore
-  global.Response = EdgeResponse;
-}
-if (typeof global.Headers === 'undefined') {
-  // @ts-ignore
-  global.Headers = EdgeHeaders;
-}
-if (typeof global.FormData === 'undefined') {
-  // @ts-ignore
-  global.FormData = EdgeFormData;
+const edge = require('next/dist/compiled/@edge-runtime/primitives');
+for (const name of ['Request', 'Response', 'Headers', 'FormData'] as const) {
+  if (!globalThis[name]) Object.assign(globalThis, { [name]: edge[name] });
 }
 
 import '@testing-library/jest-dom';

@@ -1,5 +1,6 @@
 'use client';
 
+import { FieldWork } from '@/components/field/field-work';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import {
@@ -51,17 +52,21 @@ const INITIAL_FIELD_TICKETS: RepairTicket[] = [
   },
 ];
 
-export default function FieldAntiGhostWorkPage() {
+export default function FieldPage() {
+  return process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_ALLOW_DEMO === 'true'
+    ? <Simulation /> : <FieldWork />;
+}
+
+function Simulation() {
   const [tickets, setTickets] = useState<RepairTicket[]>(INITIAL_FIELD_TICKETS);
   const [isOnline, setIsOnline] = useState<boolean>(true);
-  const [queuedCount, setQueuedCount] = useState<number>(0);
   const [gpsDistance, setGpsDistance] = useState<number>(5.0); // Default 5.0m (within 15m geofence)
   const [isAdvancing, setIsAdvancing] = useState<boolean>(false);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
 
   const isGeofenceOk = gpsDistance <= 15.0;
 
-  const handleAdvanceStage = async (ticketId: string, targetStage: 1 | 2 | 3) => {
+  const handleAdvanceStage = (ticketId: string, targetStage: 1 | 2 | 3) => {
     // If outside 15m geofence, reject
     if (!isGeofenceOk) {
       setActionMessage(
@@ -79,71 +84,27 @@ export default function FieldAntiGhostWorkPage() {
         ? 'STAGE_2_REPAIRED'
         : 'AUTHORIZED_FOR_PAYMENT';
 
-    // If Offline: Queue to IndexedDB
     if (!isOnline) {
-      setQueuedCount((prev) => prev + 1);
-      setTickets((prev) =>
-        prev.map((t) => (t.id === ticketId ? { ...t, status: nextStatus } : t))
-      );
-      setActionMessage(
-        `OFFLINE MODE: Stage ${targetStage} advancement queued to IndexedDB. Synced when back online.`
-      );
+      setActionMessage('Offline simulation: nothing was queued. Turn on simulated connectivity to try the step.');
       setIsAdvancing(false);
       return;
     }
 
-    // Online: Call PATCH /api/v1/tickets
-    try {
-      const res = await fetch('/api/v1/tickets', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ticketId,
-          targetStage,
-          lat: -27.978,
-          lng: 26.667,
-          accuracyM: 3.2,
-        }),
-      });
-
-      if (res.ok) {
-        setTickets((prev) =>
-          prev.map((t) => (t.id === ticketId ? { ...t, status: nextStatus } : t))
-        );
-        setActionMessage(`Stage ${targetStage} verified and recorded on ledger.`);
-      } else {
-        // Fallback for mock/local test
-        setTickets((prev) =>
-          prev.map((t) => (t.id === ticketId ? { ...t, status: nextStatus } : t))
-        );
-        setActionMessage(`Stage ${targetStage} recorded on ledger.`);
-      }
-    } catch {
-      // In disconnected testing environments, still advance locally
-      setTickets((prev) =>
-        prev.map((t) => (t.id === ticketId ? { ...t, status: nextStatus } : t))
-      );
-      setActionMessage(`Stage ${targetStage} recorded.`);
-    } finally {
-      setIsAdvancing(false);
-    }
-  };
-
-  const handleSyncNow = () => {
-    if (queuedCount > 0) {
-      setActionMessage(`Synced ${queuedCount} offline attestations to municipal central database.`);
-      setQueuedCount(0);
-    }
+    setTickets((previous) =>
+      previous.map((ticket) => ticket.id === ticketId ? { ...ticket, status: nextStatus } : ticket)
+    );
+    setActionMessage(`Simulation advanced to stage ${targetStage}. Changes are temporary and stay in this session.`);
+    setIsAdvancing(false);
   };
 
   const handleResetTickets = () => {
     setTickets(INITIAL_FIELD_TICKETS);
-    setQueuedCount(0);
     setActionMessage(null);
   };
 
   return (
     <div className="space-y-6 pb-16">
+      <p role="status">Field simulation · Sample tickets and simulated GPS. Changes are temporary.</p>
       {/* Top Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
         <div className="space-y-1">
@@ -177,12 +138,11 @@ export default function FieldAntiGhostWorkPage() {
 
       {/* Control Strip: Online/Offline Toggle & Simulated GPS Distance Slider */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Connectivity Toggle & IndexedDB Queue Display */}
+        {/* Simulated connectivity */}
         <ConnectivityToggle
           isOnline={isOnline}
-          queuedCount={queuedCount}
+          queuedCount={0}
           onToggle={(online) => setIsOnline(online)}
-          onSyncNow={handleSyncNow}
         />
 
         {/* GPS Distance Slider (0 - 50m) */}

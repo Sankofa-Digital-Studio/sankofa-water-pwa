@@ -82,7 +82,7 @@ export function MapCanvas({
     const lines: Array<{ x1: number; y1: number; x2: number; y2: number; id: string; material: string }> = [];
 
     // Pre-defined pipe segments connecting Welkom nodes logically
-    const pairs = [
+    const pairs: [string, string][] = [
       ['101', '102'],
       ['102', '103'],
       ['103', '104'],
@@ -328,7 +328,15 @@ export function MapCanvas({
               return (
                 <g
                   key={node.id}
-                  onClick={() => onNodeClick?.(node.id)}
+                  role={onNodeClick ? 'button' : undefined}
+      tabIndex={onNodeClick ? 0 : undefined}
+      onKeyDown={event => {
+        if (onNodeClick && (event.key === 'Enter' || event.key === ' ')) {
+          event.preventDefault();
+          onNodeClick(node.id);
+        }
+      }}
+      onClick={() => onNodeClick?.(node.id)}
                   className="cursor-pointer group"
                   transform={`translate(${node.svgX}, ${node.svgY})`}
                 >

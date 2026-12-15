@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 
 export interface SignatureBlockProps {
   dossierCode: string;
-  signedRecord?: SignedDossier | null;
+  signedRecord?: SignedDossier | null | undefined;
   onSign: (request: SignDossierRequest) => Promise<void> | void;
   isLoading?: boolean;
   className?: string;
@@ -119,7 +119,7 @@ export function SignatureBlock({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
           <div>
-            <label className="block text-slate-300 font-medium mb-1">
+            <label htmlFor="signatory-name" className="block text-slate-300 font-medium mb-1">
               Full Legal Name *
             </label>
             <input
@@ -129,12 +129,12 @@ export function SignatureBlock({
               onChange={(e) => setFormData({ ...formData, signatoryName: e.target.value })}
               placeholder="e.g. Adv. T. Mokwena"
               className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-amber-500"
-              data-testid="input-signatory-name"
+              id="signatory-name" data-testid="input-signatory-name"
             />
           </div>
 
           <div>
-            <label className="block text-slate-300 font-medium mb-1">
+            <label htmlFor="signatory-title" className="block text-slate-300 font-medium mb-1">
               Official Title / Capacity *
             </label>
             <input
@@ -144,12 +144,12 @@ export function SignatureBlock({
               onChange={(e) => setFormData({ ...formData, signatoryTitle: e.target.value })}
               placeholder="e.g. Chief Financial Officer / Municipal Manager"
               className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-amber-500"
-              data-testid="input-signatory-title"
+              id="signatory-title" data-testid="input-signatory-title"
             />
           </div>
 
           <div>
-            <label className="block text-slate-300 font-medium mb-1">
+            <label htmlFor="signatory-email" className="block text-slate-300 font-medium mb-1">
               Official Email Address *
             </label>
             <input
@@ -159,12 +159,12 @@ export function SignatureBlock({
               onChange={(e) => setFormData({ ...formData, signatoryEmail: e.target.value })}
               placeholder="e.g. mokwena@matjhabeng.gov.za"
               className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-amber-500"
-              data-testid="input-signatory-email"
+              id="signatory-email" data-testid="input-signatory-email"
             />
           </div>
 
           <div>
-            <label className="block text-slate-300 font-medium mb-1">
+            <label htmlFor="department" className="block text-slate-300 font-medium mb-1">
               Department / Entity
             </label>
             <input
@@ -172,7 +172,7 @@ export function SignatureBlock({
               value={formData.department}
               onChange={(e) => setFormData({ ...formData, department: e.target.value })}
               className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-amber-500"
-              data-testid="input-department"
+              id="department" data-testid="input-department"
             />
           </div>
         </div>

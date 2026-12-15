@@ -3,13 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // Enable React strict mode for best practices
   reactStrictMode: true,
-
-  typescript: {
-    ignoreBuildErrors: true,
-  },
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
+  outputFileTracingRoot: process.cwd(),
+  experimental: { cpus: 1 },
 
   // Image optimization – allow Supabase storage and common CDN domains
   images: {
