@@ -1,0 +1,16 @@
+name: Pilot UAT finding
+description: Report a repeatable problem using synthetic data only
+body:
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Device, screen, connectivity and steps
+      description: Exclude GPS, names, signatures, credentials and private records.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and observed results
+    validations:
+      required: true

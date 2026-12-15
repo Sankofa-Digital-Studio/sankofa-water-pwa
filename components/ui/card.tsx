@@ -1,6 +1,6 @@
 import React from 'react';
 
-export interface CardProps {
+export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
   className?: string;
 }
@@ -20,9 +20,10 @@ export interface CardFooterProps {
   className?: string;
 }
 
-export function Card({ children, className = '' }: CardProps) {
+export function Card({ children, className = '', ...props }: CardProps) {
   return (
     <div
+      {...props}
       className={`bg-slate-900 border border-slate-800 rounded-xl shadow-lg ${className}`}
     >
       {children}

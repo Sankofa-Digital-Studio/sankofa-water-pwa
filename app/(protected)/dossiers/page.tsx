@@ -37,21 +37,28 @@ export default function StakeholderDossiersPage() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(request),
+        body: JSON.stringify({
+          dossierCode: request.dossierCode,
+          signatoryName: request.signatoryName,
+          signatoryRole: request.signatoryTitle.trim() || undefined,
+        }),
       });
 
       if (res.ok) {
         const data = await res.json();
-        const signed: SignedDossier = data.signature || data.data || {
-          id: `sig-${Date.now()}`,
-          dossierCode: request.dossierCode,
-          signatoryName: request.signatoryName,
-          signatoryTitle: request.signatoryTitle,
-          signatoryEmail: request.signatoryEmail,
-          department: request.department,
-          referenceCode: data.referenceCode || `LOI-${request.dossierCode}-${Math.floor(1000 + Math.random() * 9000)}`,
-          ipHash: data.ipHash || 'sha256-mock-hash-audit-verified',
-          signedAt: new Date().toISOString(),
+        const record = data.signature;
+        if (!data.success || !record?.id || record.dossierCode !== request.dossierCode ||
+            !record.refCode || !record.signedAt || !record.ipHash) {
+          throw new Error('No matching receipt was returned. Check the record before retrying.');
+        }
+        const signed: SignedDossier = {
+          ...request,
+          id: String(record.id),
+          signatoryName: record.signatoryName,
+          signatoryTitle: record.signatoryRole,
+          referenceCode: record.refCode,
+          ipHash: record.ipHash,
+          signedAt: record.signedAt,
         };
 
         setSignedRecords((prev) => ({
@@ -65,27 +72,6 @@ export default function StakeholderDossiersPage() {
         const errJson = await res.json().catch(() => ({}));
         throw new Error(errJson.error || 'Municipal signature authorization rejected.');
       }
-    } catch (err: unknown) {
-      // Local or fallback authorization if backend disconnected in sandbox
-      const fallbackSigned: SignedDossier = {
-        id: `sig-${Date.now()}`,
-        dossierCode: request.dossierCode,
-        signatoryName: request.signatoryName,
-        signatoryTitle: request.signatoryTitle,
-        signatoryEmail: request.signatoryEmail,
-        department: request.department,
-        referenceCode: `LOI-${request.dossierCode}-SNK${Math.floor(1000 + Math.random() * 9000)}`,
-        ipHash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
-        signedAt: new Date().toISOString(),
-      };
-
-      setSignedRecords((prev) => ({
-        ...prev,
-        [request.dossierCode]: fallbackSigned,
-      }));
-      setFeedbackMessage(
-        `Dossier ${request.dossierCode} recorded locally with reference code ${fallbackSigned.referenceCode}.`
-      );
     } finally {
       setIsSigning(false);
     }
