@@ -82,7 +82,9 @@ export async function middleware(request: NextRequest) {
   // 1. Authenticated users visiting auth routes → redirect to dashboard
   if (user && AUTH_ROUTES.some((route) => pathname.startsWith(route))) {
     const url = request.nextUrl.clone();
-    url.pathname = "/dashboard";
+    const destination = request.nextUrl.searchParams.get('redirectTo');
+    url.pathname = destination === '/field' || destination === '/dossiers' ? destination : '/dashboard';
+    url.search = '';
     return NextResponse.redirect(url);
   }
 
