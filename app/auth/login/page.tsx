@@ -4,13 +4,11 @@ import React, { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import {
-  ShieldCheck,
   Mail,
   Lock,
   ArrowRight,
   CheckCircle2,
   AlertTriangle,
-  Zap,
   ArrowLeft,
   Wrench,
 } from 'lucide-react';
@@ -38,7 +36,7 @@ function LoginForm() {
 
     try {
       const supabase = createBrowserClient();
-      const { data, error: signInError } = await supabase.auth.signInWithPassword({
+      const { error: signInError } = await supabase.auth.signInWithPassword({
         email,
         password,
       });
@@ -75,6 +73,7 @@ function LoginForm() {
       const { error: otpError } = await supabase.auth.signInWithOtp({
         email,
         options: {
+          shouldCreateUser: false,
           emailRedirectTo: `${typeof window !== 'undefined' ? window.location.origin : ''}${redirectTo}`,
         },
       });
@@ -107,14 +106,14 @@ function LoginForm() {
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-center items-center p-4">
       <div className="w-full max-w-md space-y-6">
-        {/* Brand Header */}
+        <Link href="/workspace" className="block text-center text-sm font-semibold text-cyan-200 hover:underline">Explore the workspace without an account</Link>
         <div className="text-center space-y-2">
           <Link
             href="/"
             className="inline-flex items-center gap-2 text-xs text-slate-400 hover:text-white transition-colors mb-2"
           >
             <ArrowLeft size={14} />
-            <span>Return to Public Wiki</span>
+            <span>Return to Civic Verify</span>
           </Link>
 
           <div className="mx-auto w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-600 to-amber-400 flex items-center justify-center text-slate-950 font-black text-xl shadow-lg shadow-amber-500/20">
