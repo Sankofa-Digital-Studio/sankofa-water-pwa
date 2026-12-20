@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en-ZA">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sankofa Water Presentation Demo</title>
+<style>
+body{margin:0;background:#020617;color:#f1f5f9;font:1.1rem/1.55 system-ui,sans-serif}main{max-width:48rem;margin:auto;padding:clamp(1rem,5vw,3rem)}h1,h2{line-height:1.15}h1{font-size:clamp(2rem,6vw,3.4rem)}nav,footer{display:flex;flex-wrap:wrap;gap:.7rem}button{font:inherit;min-height:48px;padding:.4rem .8rem;border-radius:.55rem;border:1px solid #39727c;color:#f1f5f9;background:#0f172a;cursor:pointer}button[aria-pressed=true],#next{color:#020617;background:#67e8f9}button:focus-visible,a:focus-visible{outline:3px solid #67e8f9;outline-offset:3px}article{margin:1.2rem 0;background:#0f172a;padding:clamp(1rem,4vw,2rem);border:1px solid #334155;border-radius:1rem}a{color:#175866}small{display:block}
+</style>
+<main>
+<h1>Sankofa Water</h1>
+<p>Follow a water fault from the first report to confirmed restoration. All examples are fictional and run offline.</p>
+<nav aria-label="Choose a scenario"><button data-case="0">Municipality</button><button data-case="1">Business property</button><button data-case="2">Mine or industrial site</button></nav>
+<article aria-labelledby="stepTitle"><p id="progress"></p><h2 id="stepTitle" tabindex="-1"></h2><p id="description"></p><p><strong>Ask the audience</strong><br><span id="question"></span></p><footer><button id="back">Back</button><button id="next"></button></footer></article>
+<p>Fictional exercise. Choose an audience and ask the question at each step. No records are submitted.</p>
+<noscript>This offline demo needs JavaScript enabled.</noscript>
+</main>
+<script>
+const scenarios = [
+ [
+  ['A resident reports a burst pipe','The municipality logs the report under its existing fault reference. Several homes have weak or no water flow.','Where would this report enter your system?','Assign the job'],
+  ['The depot assigns a crew','The depot gives the crew the location and the existing fault number. The crew confirms which pipe it needs to inspect.','What usually delays this handoff?','Record the repair'],
+  ['The crew records the repair','The crew saves a short note and supporting photos against the same fault reference. A supervisor can ask for missing details.','What evidence would you need before closing the job?','Check water service'],
+  ['The supervisor confirms restoration','The supervisor records the restoration check separately from the repair note and any invoice decision.','Could one crew compare this with the way it works today?','Restart']
+ ],
+ [
+  ['A tenant reports water on the floor','The facilities manager logs the report and checks whether the suspected fault is on the property or on the municipal network.','Who gets the call today?','Choose who handles it'],
+  ['The manager assigns the site plumber','In this example the fault is on the property. If it were on the municipal side, the manager would keep the municipal fault reference.','How do you keep track when the job moves between organisations?','Record the work'],
+  ['The plumber records what was fixed','A short note and photos show the work completed and any follow-up needed.','Could the manager understand this without calling the plumber again?','Check the affected area'],
+  ['Facilities checks the affected area','The manager confirms whether normal use can resume and records any remaining restriction.','Could we compare this with one completed maintenance job from your site?','Restart']
+ ],
+ [
+  ['An operator notices a pressure change','A pressure warning on a fictional service-water line is logged. The site team checks the warning under its own procedures.','Who owns the first decision on your site?','Hand over to maintenance'],
+  ['Operations hands over to maintenance','The site identifies who can authorize work and uses its existing controls before maintenance starts.','Where must the handover be recorded today?','Record the work'],
+  ['Maintenance records the work','The team attaches its work record and flags outstanding checks. The demo records decisions made by site staff.','What evidence does your operations team need back?','Record the site decision'],
+  ['The site records restoration','The authorized site role records the return-to-service decision. The record stays linked to the original incident.','Could operations, maintenance and safety walk through a completed incident together?','Restart']
+ ]
+];
+const get = id => document.getElementById(id);
+let audience = 0;
+let step = 0;
+const tabs = [...document.querySelectorAll('[data-case]')];
+function render(focus) {
+ const [title, description, question, action] = scenarios[audience][step];
+ get('progress').textContent = 'Step ' + (step + 1) + ' of 4';
+ get('stepTitle').textContent = title;
+ get('description').textContent = description;
+ get('question').textContent = question;
+ get('next').textContent = action;
+ get('back').hidden = step === 0;
+ tabs.forEach((button, index) => button.setAttribute('aria-pressed', String(index === audience)));
+ if (focus) get('stepTitle').focus();
+}
+tabs.forEach((button, index) => button.onclick = () => { audience = index; step = 0; render(true); });
+get('next').onclick = () => { step = (step + 1) % 4; render(true); };
+get('back').onclick = () => { step = Math.max(0, step - 1); render(true); };
+render(false);
+</script>
+</html>
+
