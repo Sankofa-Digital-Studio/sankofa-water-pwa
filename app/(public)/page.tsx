@@ -11,8 +11,8 @@ import { WorkflowCards } from '@/components/ui/workflow-cards';
 
 const workflow = [
   { title: 'Triage a pressure event', body: 'Review a simulated pressure anomaly on the network map and decide whether it warrants a crew visit.', href: '/map', action: 'Open demo map', icon: MapPin },
-  { title: 'Record the field outcome', body: 'A technician records arrival, work performed and closeout evidence for supervisor review.', href: '/field', action: 'Open technician workspace', icon: ClipboardCheck },
-  { title: 'Review the business case', body: 'Vary the assumptions behind the savings model and identify which inputs the pilot needs to measure.', href: '/dashboard', action: 'Explore the financial model', icon: ChartNoAxesCombined },
+  { title: 'Record the field outcome', body: 'A technician records arrival, work performed and closeout evidence for supervisor review.', href: '/workspace#field', action: 'See how the field workspace works', icon: ClipboardCheck },
+  { title: 'Review the business case', body: 'Vary the assumptions behind the savings model and identify which inputs the pilot needs to measure.', href: '/economics', action: 'Explore the financial model', icon: ChartNoAxesCombined },
 ];
 
 export default function PilotHome() {
@@ -25,7 +25,7 @@ export default function PilotHome() {
           </p>
           <h1 className="max-w-xl text-4xl font-extrabold tracking-tight text-white sm:text-6xl">From pressure alert to verified repair.</h1>
           <p className="mt-5 max-w-lg text-base leading-relaxed text-slate-300 sm:text-lg">
-            Sankofa Water gives municipal teams one workflow to investigate suspected water losses, record field evidence and review response performance.
+            Civic Verify gives municipal teams one workflow to investigate suspected water losses, record field evidence and review response performance.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <a href="#pilot-simulator" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-cyan-300 px-5 font-bold text-slate-950 hover:bg-cyan-200">Run the pilot demo <ArrowDown size={17} aria-hidden="true" /></a>
