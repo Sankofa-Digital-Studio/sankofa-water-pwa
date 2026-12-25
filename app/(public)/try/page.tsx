@@ -58,12 +58,14 @@ export default function Review() {
   return <div className="space-y-8 py-6 text-pretty">
     <div className="max-w-3xl space-y-3">
       <p className="font-semibold text-cyan-200">Fictional exercise · {sample.id}</p>
-      <h1 className="text-balance text-3xl font-bold tracking-tight sm:text-4xl">Trace a water leak in Welkom</h1>
+      <h1 className="text-balance text-3xl font-bold tracking-tight sm:text-4xl">Pilot review workbook</h1>
       <p className="text-lg text-slate-300">Two sensors show a drop from {sample.beforeBar} to {sample.afterBar} bar on {sample.location}. Test a possible response without dispatching a crew or collecting location data.</p>
     </div>
+    <a href="/demo.html" className="inline-flex min-h-12 items-center rounded-xl bg-teal-200 px-4 font-bold text-slate-950">Open guided simulation →</a>
     <div className="grid gap-4 md:grid-cols-2">
       <section className={panel}>
-        <h2 className="text-2xl font-semibold">Repair log</h2>
+        <h2 className="text-2xl font-semibold">Practice log</h2>
+        <p>Use this independent checklist to rehearse the steps. It does not change the guided simulation.</p>
         <p role="status" className="text-cyan-200">{stage === null ? 'Loading…' : [
           'Alert received. Check the pressure readings.',
           'Crew assigned. Assume arrival within 15 metres.',
@@ -92,7 +94,7 @@ export default function Review() {
         <Link className="inline-flex min-h-11 items-center text-cyan-200 underline" href="/economics">Open the existing pilot worksheet</Link>
       </section>
     </div>
-    <section className={panel}>
+    <section id="costs" className={panel}>
       <h2 className="text-2xl font-semibold">Test the first year</h2>
       <p>Use hypothetical figures. Count only separately avoided repairs, excluding savings already included in water or operating costs. Assume equal month-end cash flows.</p>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{fields.map(([label, , max], i) =>

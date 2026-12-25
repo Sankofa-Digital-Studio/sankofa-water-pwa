@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="en-ZA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#071827" />
+    <meta name="robots" content="noindex" />
+    <title>Civic Verify · Repair simulation</title>
+    <link rel="manifest" href="/manifest.json" crossorigin="use-credentials" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: dark;
+        --mint: #68efd1;
+        --line: #294355;
+        --dim: #b0c6d4;
+        --gold: #ffd080;
+        --bg: #071827;
+      }
+      body {
+        margin: 0;
+        background: radial-gradient(ellipse at 20% 35%, #0d3040, transparent 55%), var(--bg);
+        min-height: 100dvh;
+        color: #f6fbff;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+      }
+      h1,
+      h2,
+      p,
+      ol,
+      figure {
+        margin: 0;
+      }
+      h1,
+      h2 {
+        letter-spacing: -0.035em;
+        line-height: 1.13;
+        text-wrap: balance;
+      }
+      h1 {
+        font-size: clamp(1.7rem, 4vw, 3.15rem);
+      }
+      h2 {
+        font-size: 1.55rem;
+      }
+      p {
+        color: var(--dim);
+      }
+      a,
+      button,
+      input,
+      select,
+      summary {
+        font: inherit;
+        touch-action: manipulation;
+      }
+      button,
+      input,
+      select,
+      .btn {
+        border: 1px solid #496377;
+        border-radius: 11px;
+        background: #081b2b;
+        color: white;
+        min-height: 46px;
+        padding: 10px 14px;
+        max-width: 100%;
+      }
+      a,
+      button,
+      summary,
+      .btn {
+        cursor: pointer;
+        font-weight: 650;
+        color: var(--mint);
+      }
+      button:hover,
+      .btn:hover {
+        border-color: var(--mint);
+      }
+      :focus-visible {
+        outline: 3px solid var(--gold);
+        outline-offset: 4px;
+      }
+      .primary {
+        background: var(--mint);
+        color: #052432;
+        border-color: transparent;
+        font-weight: 750;
+      }
+      .primary:hover {
+        background: #a6ffeb;
+      }
+      input,
+      select {
+        display: block;
+        width: 100%;
+        margin-top: 6px;
+        min-width: 0;
+      }
+      label {
+        display: block;
+        font-size: 0.95rem;
+        font-weight: 600;
+      }
+      input,
+      select {
+        font-size: 1rem;
+      }
+      header,
+      footer,
+      main,
+      #notice {
+        width: min(1110px, 92%);
+        margin: auto;
+      }
+      header,
+      footer,
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      header {
+        padding: 16px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        color: white;
+        font-size: 1.15rem;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+      }
+      .brand svg {
+        width: 34px;
+        height: 38px;
+      }
+      small,
+      footer,
+      .sm {
+        font-size: 0.875rem;
+        color: var(--dim);
+      }
+      .eyebrow {
+        font:
+          700 0.78rem/1.5 ui-monospace,
+          monospace;
+        letter-spacing: 0.09em;
+        color: var(--mint);
+        text-transform: uppercase;
+      }
+      .badge {
+        color: var(--gold);
+        border: 1px solid #745b36;
+        border-radius: 20px;
+        padding: 4px 10px;
+        font-size: 0.8rem;
+        font-weight: 650;
+        background: #332919;
+      }
+      main {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        gap: clamp(1.5rem, 6vw, 5rem);
+        align-items: center;
+        padding: clamp(26px, 6vw, 78px) 0;
+      }
+      .stack {
+        display: grid;
+        gap: 16px;
+        min-width: 0;
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .panel {
+        background: #0e2436;
+        border-radius: 22px;
+        padding: clamp(18px, 3vw, 34px);
+        border: 1px solid #324e60;
+        box-shadow: 0 18px 60px #0002;
+      }
+      figure {
+        background: linear-gradient(135deg, #0e2f40, #0b2131);
+        border: 1px solid var(--line);
+        padding: 18px;
+        border-radius: 18px;
+      }
+      figure svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        margin: 12px 0;
+      }
+      .meter {
+        font-weight: 750;
+        font-size: 1.5rem;
+        letter-spacing: -0.04em;
+      }
+      .sample {
+        background: #163949;
+        border-radius: 12px;
+        padding: 14px;
+        display: grid;
+        gap: 5px;
+        overflow-wrap: anywhere;
+      }
+      .sample button {
+        margin-top: 7px;
+      }
+      #notice {
+        color: var(--gold);
+      }
+      [role='alert'] {
+        color: var(--gold);
+      }
+      [hidden],
+      :empty[role='alert'] {
+        display: none !important;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        padding: 16px 0 28px;
+      }
+      footer a,
+      summary {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+      }
+      summary {
+        display: list-item;
+        padding-top: 10px;
+      }
+      details {
+        width: 100%;
+      }
+      details p {
+        margin: 6px 0;
+      }
+      progress {
+        width: 100%;
+        accent-color: var(--mint);
+        height: 8px;
+      }
+      .evidence {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        font-weight: 500;
+        min-height: 52px;
+        border-bottom: 1px solid var(--line);
+        padding: 8px 0;
+      }
+      .evidence input {
+        width: 22px;
+        height: 22px;
+        flex: none;
+        margin: 0;
+        accent-color: var(--mint);
+      }
+      ol {
+        padding-left: 22px;
+      }
+      li {
+        padding: 4px 0;
+      }
+      #signout {
+        padding: 6px 10px;
+        font-size: 0.9rem;
+      }
+      @media (max-width: 760px) {
+        main {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 18px;
+          padding: 18px 0;
+        }
+        header {
+          padding: 10px 0;
+        }
+        .stack {
+          gap: 12px;
+        }
+        #intro {
+          display: contents;
+        }
+        figure {
+          grid-row: 3;
+        }
+        .panel {
+          grid-row: 2;
+        }
+        #copy {
+          gap: 7px;
+        }
+        #copy p:not(.eyebrow) {
+          font-size: 0.94rem;
+        }
+        #network {
+          font-size: 0.8rem;
+        }
+      }
+      @media print {
+        body {
+          background: white;
+          color: black;
+        }
+        header,
+        footer,
+        button,
+        progress,
+        figure,
+        #notice {
+          display: none !important;
+        }
+        main {
+          display: block;
+        }
+        .panel,
+        .sample {
+          background: white;
+          color: black;
+          box-shadow: none;
+        }
+        p,
+        small,
+        .eyebrow {
+          color: #16283b;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 40 44" aria-hidden="true">
+          <path d="M20 2C16 9 4 20 4 27a16 16 0 0032 0C36 20 24 9 20 2" fill="#68efd1" />
+          <path
+            d="m12 26 6 6 11-13"
+            fill="none"
+            stroke="#062330"
+            stroke-width="4"
+            stroke-linejoin="round"
+          /></svg
+        >Civic Verify
+      </div>
+      <div class="row">
+        <small id="network" role="status"></small><button id="signout" hidden>Sign out</button>
+      </div>
+    </header>
+    <div id="notice" role="status"></div>
+    <main>
+      <div id="intro" class="stack">
+        <div id="copy" class="stack">
+          <p class="eyebrow">Water services · Welkom · Simulation</p>
+          <h1 id="headline">Would you sign off this repair?</h1>
+          <p id="lead">
+            Follow one burst pipe from a pressure alert to a supervisor’s decision. Try it in about two
+            minutes with fictional data.
+          </p>
+        </div>
+        <figure>
+          <div class="row">
+            <small>Jan Hofmeyer Road</small><span class="badge">Simulated alert</span>
+          </div>
+          <svg
+            viewBox="0 0 420 132"
+            role="img"
+            aria-label="Both sensors fall from about 4 bar at 08:00 to 1 bar by 08:15"
+          >
+            <defs>
+              <linearGradient id="chartFill" x2="0" y2="1">
+                <stop stop-color="#37daba" stop-opacity=".26" />
+                <stop offset="1" stop-color="#37daba" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M38 17H401M38 46H401M38 75H401M38 104H401M38 12V108M159 12V108M280 12V108M401 12V108"
+              fill="none"
+              stroke="#315162"
+              stroke-dasharray="3 4"
+            />
+            <g fill="#b8cfda" font-size="13">
+              <text x="0" y="22">4 bar</text>
+              <text x="0" y="108">1 bar</text>
+              <text x="38" y="129">08:00</text>
+              <text x="253" y="129">08:10</text>
+              <text x="364" y="129">08:15</text>
+            </g>
+            <path
+              d="M38 17 90 18 130 14 175 17 213 15 250 27 280 88 310 100 350 101 401 104V112H38Z"
+              fill="url(#chartFill)"
+            />
+            <path
+              d="M38 17 90 18 130 14 175 17 213 15 250 27 280 88 310 100 350 101 401 104"
+              stroke="#68efd1"
+              stroke-width="3"
+              fill="none"
+            />
+            <path
+              d="M38 22 90 24 130 20 175 22 213 21 250 33 280 96 310 107 350 108 401 107"
+              stroke="#7eb9ff"
+              stroke-width="2"
+              stroke-dasharray="5 3"
+              fill="none"
+            />
+            <circle cx="401" cy="104" r="6" fill="#ffd080" />
+          </svg>
+          <figcaption class="row">
+            <span class="meter">4 → 1 bar</span><small>2 sensors · 15 minutes</small>
+          </figcaption>
+        </figure>
+      </div>
+      <section class="panel stack" id="panel" aria-labelledby="title"></section>
+    </main>
+    <footer>
+      <span id="storage"></span>
+      <a href="/try" class="web">Costs &amp; pilot briefs</a>
+      <a href="/auth/login" class="web">Staff sign in</a>
+      <details class="web">
+        <summary>Install &amp; offline access</summary>
+        <p id="ready" role="status">Checking offline access…</p>
+        <button id="install" hidden>Install Civic Verify</button>
+        <button id="update" hidden>Update and reload</button>
+        <p>
+          In Android Chrome, open the menu and choose Add to Home screen, then Install. On iPhone, use
+          Safari’s Share menu and Add to Home Screen. Open the demo once online on each device. Staff
+          access needs a connection.
+        </p>
+      </details>
+    </footer>
+    <script>
+      'use strict';
+      const el = (id) => document.getElementById(id);
+      const panel = el('panel');
+      const portable = location.protocol === 'file:';
+      if (portable) document.querySelectorAll('.web').forEach((n) => (n.hidden = true));
+      const account = 'demo@civic.example',
+        pin = '2406';
+      const key = 'civic:demo:repair:v1',
+        session = 'civic:demo:active:v1';
+      const crews = ['North crew', 'Central crew'];
+      const proofs = [
+        'Exposed pipe • split joint',
+        'Repaired joint • pressure test passed',
+        'Road surface • reinstated',
+      ];
+      const fresh = () => ({ step: 0, crew: 0, proofs: [false, false, false], returned: false });
+      let job = fresh(),
+        active = false,
+        temporary = false;
+      try {
+        const saved = JSON.parse(localStorage.getItem(key));
+        if (
+          saved &&
+          Number.isInteger(saved.step) &&
+          saved.step >= 0 &&
+          saved.step <= 4 &&
+          [0, 1].includes(saved.crew) &&
+          typeof saved.returned === 'boolean' &&
+          Array.isArray(saved.proofs) &&
+          saved.proofs.length === 3 &&
+          saved.proofs.every((v) => typeof v === 'boolean') &&
+          (saved.step < 3 || saved.proofs.every(Boolean))
+        )
+          job = saved;
+        active = sessionStorage.getItem(session) === 'yes';
+      } catch {
+        temporary = true;
+      }
+      function save() {
+        try {
+          localStorage.setItem(key, JSON.stringify(job));
+          if (active) sessionStorage.setItem(session, 'yes');
+          else sessionStorage.removeItem(session);
+          temporary = false;
+        } catch {
+          temporary = true;
+        }
+        statusLine();
+      }
+      function statusLine() {
+        el('network').textContent = portable ? 'Offline copy' : navigator.onLine ? 'Online' : 'Offline';
+        el('storage').textContent = temporary
+          ? 'Storage unavailable. Progress may be lost.'
+          : 'Fictional case · Progress stays in this browser';
+        el('notice').textContent = temporary ? 'Storage unavailable. Keep this tab open to finish.' : '';
+        document
+          .querySelectorAll('footer a.web')
+          .forEach((a) => (a.hidden = portable || !navigator.onLine));
+      }
+      function on(id, callback) {
+        el(id).onclick = callback;
+      }
+      function show(content, focus = true) {
+        panel.innerHTML = content;
+        el('signout').hidden = !active;
+        statusLine();
+        if (focus) el('title').focus({ preventScroll: true });
+        if (focus) window.scrollTo(0, 0);
+      }
+      function login(focus) {
+        el('headline').textContent = 'Would you sign off this repair?';
+        el('lead').textContent =
+          'Follow one burst pipe from a pressure alert to a supervisor’s decision. Try it in about two minutes with fictional data.';
+        show(
+          `<h2 id="title" tabindex="-1">Demo sign in</h2>
+  <div class="sample"><small>Training account only</small><strong>${account} · PIN ${pin}</strong>
+  <button type="button" id="fill">Fill demo details</button></div>
+  <form class="stack" id="login" autocomplete="off">
+  <label>Demo email<input id="email" type="email" required autocomplete="off" placeholder="demo@civic.example" autocapitalize="none"></label>
+  <label>Demo PIN<input id="pin" type="text" inputmode="numeric" maxlength="4" required autocomplete="off" placeholder="4 digits"></label>
+  <p role="alert" id="error"></p>
+  <button class="primary">${job.step ? 'Resume simulation' : 'Start simulation'} →</button></form>
+  <p class="sm">Use only the details shown here. This exercise cannot access staff records or dispatch a real crew.</p>`,
+          focus,
+        );
+        on('fill', () => {
+          el('email').value = account;
+          el('pin').value = pin;
+          el('error').textContent = '';
+          el('login').querySelector('button').focus();
+        });
+        el('login').onsubmit = (e) => {
+          e.preventDefault();
+          if (el('email').value.toLowerCase().trim() !== account || el('pin').value !== pin) {
+            el('error').textContent =
+              'Use the demo email and PIN above. Choose Fill demo details to retry.';
+            return;
+          }
+          active = true;
+          save();
+          render();
+        };
+      }
+      function advance(step) {
+        job.step = step;
+        save();
+        render();
+      }
+      const titles = [
+        'Check the alert',
+        'Assign a crew',
+        'Record repair evidence',
+        'Review the work',
+        'Repair accepted',
+      ];
+      const roles = ['Control room', 'Dispatcher', 'Field technician', 'Supervisor', 'Case summary'];
+      function render(focus = true) {
+        const step = job.step;
+        el('headline').textContent = step === 4 ? 'Case closed in simulation' : 'Jan Hofmeyer Road';
+        el('lead').textContent =
+          step === 4
+            ? 'The supervisor accepted all three evidence items. Measuring water savings would require independent flow readings.'
+            : 'DEMO-WLK-001 · Matjhabeng Civic Centre, Welkom';
+        const crew = crews[job.crew];
+        const list = proofs.map((v) => '<li>' + v + '</li>').join('');
+        const pages = [
+          `<p>Both sensors dropped from 4 to 1 bar. No planned shutdown appears in the sample log. What should happen next?</p>
+    <button id="next" class="primary">Request an inspection →</button>
+    <button id="close">Dismiss as a false alarm</button>`,
+          `<p>Pressure alone cannot confirm a leak. Choose a crew to inspect the site.</p>
+    <label>Available team<select id="crew"><option>North crew</option><option>Central crew</option></select></label>
+    <button class="primary" id="next">Simulate dispatch →</button>`,
+          `<p>${crew} found a split joint, 8 m from the reported location. The simulated site limit is 15 m.</p>
+    ${job.returned ? '<div class="sample">Supervisor requested a clearer pressure test. Select the replacement record below.</div>' : ''}
+    <div><strong>Attach sample evidence</strong>${proofs.map((v, i) => `<label class="evidence"><input type="checkbox" ${job.proofs[i] ? 'checked' : ''}>${i === 1 && job.returned ? 'Replacement test • pressure restored to 4 bar' : v}</label>`).join('')}</div>
+    <button id="next" class="primary">Submit for review →</button>`,
+          `<p>${crew} submitted these three sample records. Check the test result before accepting the repair.</p><ol>${list}</ol>
+    <div class="sample">${job.returned ? 'Revised test' : 'Reported test'} · Pressure returned to 4 bar</div>
+    <button id="next" class="primary">Accept repair</button><button id="return">Request clearer test evidence</button>`,
+          `<p>DEMO-WLK-001 · ${crew}</p><ol>${list}</ol>
+    <div class="sample"><strong>3 of 3 records accepted</strong>${job.returned ? 'Revised pressure test accepted.' : 'Accepted on first review.'} Sample pressure restored to 4 bar.</div>
+    <button class="primary" id="print">Print case summary</button>
+    ${portable || !navigator.onLine ? '' : '<a href="/try#costs">Explore the cost assumptions →</a>'}`,
+        ];
+        show(
+          `<div class="row"><span class="eyebrow">${roles[step]}</span><small>${step === 4 ? 'Complete' : 'Step ' + (step + 1) + ' of 4'}</small></div>
+    <progress aria-label="Completed stages" max="4" value="${step}"></progress>
+    <h2 id="title" tabindex="-1">${titles[step]}</h2>
+    <p id="error" role="alert"></p>${pages[step]}
+    <div class="row">${step > 0 && step < 3 ? '<button id="back">Back</button>' : '<small>Simulation only</small>'}
+    <button id="reset">Start over</button></div>`,
+          focus,
+        );
+        if (step === 0)
+          on(
+            'close',
+            () =>
+              (el('error').textContent =
+                'Both sensors agree. Check the site before dismissing the alert.'),
+          );
+        if (step === 1) {
+          el('crew').selectedIndex = job.crew;
+          el('crew').onchange = (e) => {
+            job.crew = e.target.selectedIndex;
+            job.proofs = [false, false, false];
+            job.returned = false;
+            save();
+          };
+        }
+        if (step === 2)
+          panel.querySelectorAll('input').forEach(
+            (node, i) =>
+              (node.onchange = () => {
+                job.proofs[i] = node.checked;
+                el('error').textContent = '';
+                save();
+              }),
+          );
+        if (step === 3)
+          on('return', () => {
+            job.returned = true;
+            job.proofs[1] = false;
+            advance(2);
+          });
+        if (step === 4) on('print', () => window.print());
+        if (step < 4)
+          on('next', (e) => {
+            if (e.detail > 1) return;
+            if (step === 2 && !job.proofs.every(Boolean)) {
+              el('error').textContent = 'Select all three evidence items before submitting.';
+              return;
+            }
+            advance(step + 1);
+          });
+        if (el('back')) on('back', () => advance(step - 1));
+        on('reset', () => {
+          if (confirm('Clear the fictional case on this device and start again?')) {
+            job = fresh();
+            advance(0);
+          }
+        });
+      }
+      on('signout', () => {
+        active = false;
+        save();
+        login(true);
+      });
+      if (active) render(false);
+      else login(false);
+      addEventListener('pageshow', (event) => {
+        if (event.persisted) location.reload();
+      });
+      ['online', 'offline'].forEach((type) => addEventListener(type, statusLine));
+      if (!portable) {
+        let promptEvent;
+        addEventListener('beforeinstallprompt', (event) => {
+          event.preventDefault();
+          promptEvent = event;
+          el('install').hidden = false;
+          el('install').parentElement.open = true;
+        });
+        on('install', async () => {
+          el('install').hidden = true;
+          await promptEvent.prompt();
+          promptEvent = null;
+        });
+        async function setup() {
+          try {
+            const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+            function check() {
+              if (reg.waiting && navigator.serviceWorker.controller) {
+                el('update').hidden = false;
+                el('update').parentElement.open = true;
+                on('update', () => {
+                  navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), {
+                    once: true,
+                  });
+                  reg.waiting?.postMessage('APPLY_UPDATE');
+                });
+              }
+            }
+            check();
+            const watch = () => reg.installing?.addEventListener('statechange', check);
+            watch();
+            reg.addEventListener('updatefound', watch);
+            await Promise.race([
+              navigator.serviceWorker.ready,
+              new Promise((_, reject) => setTimeout(reject, 15000)),
+            ]);
+            if (!(await caches.match('/demo.html'))) throw Error();
+            el('ready').textContent = 'Ready offline. Reopen this demo on the same device.';
+          } catch {
+            el('ready').textContent = 'Offline setup incomplete. Reopen online in a supported browser.';
+          }
+        }
+        setup();
+      }
+    </script>
+  </body>
+</html>

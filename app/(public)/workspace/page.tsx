@@ -35,7 +35,7 @@ export default function WorkspaceGuide() {
           </section>
         ))}
       </div>
-      <Link className="inline-flex min-h-11 items-center font-semibold text-cyan-200 hover:underline" href="/#pilot-simulator">Try the public repair simulation</Link>
+      <a className="inline-flex min-h-11 items-center font-semibold text-cyan-200 hover:underline" href="/demo.html">Try the public repair simulation</a>
     </div>
   );
 }
