@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowDown, ArrowRight, Droplets, MapPin, ClipboardCheck, ChartNoAxesCombined } from 'lucide-react';
+import { ArrowRight, Droplets, MapPin, ClipboardCheck, ChartNoAxesCombined } from 'lucide-react';
 import { PilotSimulatorCard } from '@/components/pilot/pilot-simulator-card';
 
 export const metadata = {
@@ -11,8 +11,8 @@ import { WorkflowCards } from '@/components/ui/workflow-cards';
 
 const workflow = [
   { title: 'Triage a pressure event', body: 'Review a simulated pressure anomaly on the network map and decide whether it warrants a crew visit.', href: '/map', action: 'Open demo map', icon: MapPin },
-  { title: 'Record the field outcome', body: 'A technician records arrival, work performed and closeout evidence for supervisor review.', href: '/field', action: 'Open technician workspace', icon: ClipboardCheck },
-  { title: 'Review the business case', body: 'Vary the assumptions behind the savings model and identify which inputs the pilot needs to measure.', href: '/dashboard', action: 'Explore the financial model', icon: ChartNoAxesCombined },
+  { title: 'Record the field outcome', body: 'A technician records arrival, work performed and closeout evidence for supervisor review.', href: '/try', action: 'Open the sample repair log', icon: ClipboardCheck },
+  { title: 'Review the business case', body: 'Vary the assumptions behind the savings model and identify which inputs the pilot needs to measure.', href: '/try#costs', action: 'Test cost assumptions', icon: ChartNoAxesCombined },
 ];
 
 export default function PilotHome() {
@@ -23,14 +23,15 @@ export default function PilotHome() {
           <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-cyan-800 bg-cyan-950 px-3 py-1.5 text-xs font-semibold text-cyan-200">
             <Droplets size={15} aria-hidden="true" /> Matjhabeng pilot proposal
           </p>
-          <h1 className="max-w-xl text-4xl font-extrabold tracking-tight text-white sm:text-6xl">From pressure alert to verified repair.</h1>
+          <h1 className="max-w-xl text-4xl font-extrabold tracking-tight text-white sm:text-6xl">Can this repair be signed off?</h1>
           <p className="mt-5 max-w-lg text-base leading-relaxed text-slate-300 sm:text-lg">
-            Sankofa Water gives municipal teams one workflow to investigate suspected water losses, record field evidence and review response performance.
+            Two sensors report a pressure drop in Welkom. Decide whether to send a crew, inspect their evidence and accept the repair or ask for a correction.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href="#pilot-simulator" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-cyan-300 px-5 font-bold text-slate-950 hover:bg-cyan-200">Run the pilot demo <ArrowDown size={17} aria-hidden="true" /></a>
+            <a href="/demo.html" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-cyan-300 px-5 font-bold text-slate-950 hover:bg-cyan-200">Start repair simulation <ArrowRight size={17} aria-hidden="true" /></a>
             <a href="#pilot-scope" className="inline-flex min-h-12 items-center rounded-xl border border-slate-600 px-5 font-semibold text-white hover:bg-slate-800">Review pilot scope</a>
           </div>
+          <p className="mt-4 text-sm text-slate-300">Fictional case · Demo login provided · No municipal account required</p>
         </div>
         <div className="self-center rounded-2xl border border-cyan-800/60 bg-slate-950/70 p-5 sm:p-7">
           <h2 className="text-lg font-bold text-white">What the pilot must prove</h2>
@@ -43,7 +44,7 @@ export default function PilotHome() {
       </section>
 
       <section aria-labelledby="workflow-title">
-        <h2 id="workflow-title" className="mb-5 text-2xl font-bold text-white">Walk through an incident</h2>
+        <h2 id="workflow-title" className="mb-5 text-2xl font-bold text-white">Explore the pilot tools</h2>
         <WorkflowCards steps={workflow.map(({ title, body, href, action, icon }) => ({
           title,
           description: body,
@@ -58,8 +59,8 @@ export default function PilotHome() {
 
       <section id="pilot-simulator" aria-labelledby="demo-title" className="space-y-4 scroll-mt-32">
         <div>
-          <h2 id="demo-title" className="text-2xl font-bold text-white">Supervised pilot demo</h2>
-          <p className="mt-2 text-slate-300">This walkthrough uses simulated incidents and modelled savings.</p>
+          <h2 id="demo-title" className="text-2xl font-bold text-white">Technical walkthrough</h2>
+          <p className="mt-2 text-slate-300">A separate pressure surge example explains the sensor logic and modelled savings.</p>
         </div>
         <PilotSimulatorCard />
       </section>

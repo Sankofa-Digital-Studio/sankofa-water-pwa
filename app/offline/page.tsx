@@ -1,6 +1,3 @@
-"use client";
-
-import Link from "next/link";
 import { WifiOff, RefreshCw, ArrowLeft } from "lucide-react";
 
 export default function OfflinePage() {
@@ -24,21 +21,21 @@ export default function OfflinePage() {
         </p>
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-          <button
-            onClick={() => window.location.reload()}
+          <a
+            href=""
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-500 active:scale-95"
           >
             <RefreshCw className="h-4 w-4" />
             Check Connection
-          </button>
+          </a>
 
-          <Link
-            href="/dashboard"
+          <a
+            href="/demo.html"
             className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-800 bg-slate-900 px-5 py-3 text-sm font-semibold text-slate-300 transition hover:bg-slate-800 hover:text-white"
           >
             <ArrowLeft className="h-4 w-4" />
-            Return to Dashboard
-          </Link>
+            Open offline simulation
+          </a>
         </div>
       </div>
     </div>

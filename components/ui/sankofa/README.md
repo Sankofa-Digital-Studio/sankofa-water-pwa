@@ -1,0 +1,1 @@
+Components sourced from Sankofa Visual Template Library. ResponsiveNavigation includes the wrap option contributed in the companion library checkout. CapabilityDisclosure is copied from src/library/learning/CapabilityDisclosure.jsx. Refresh these files together with the upstream source when adopting an updated library build.
