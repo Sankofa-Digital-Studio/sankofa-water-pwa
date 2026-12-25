@@ -6,7 +6,8 @@ test('the training login and offline repair never submit staff requests', async 
     if (request.method() !== 'GET' || /\/auth\/v1\//.test(request.url())) writes.push(request.method());
   });
   await page.goto('/demo.html');
-  await page.waitForFunction(async () => Boolean(await caches.match('/demo.html')));
+  await expect(page.locator('#ready')).toContainText('Ready offline', { timeout: 60000 });
+  expect(await page.evaluate(() => navigator.serviceWorker.controller?.state)).toBe('activated');
   await page.getByLabel('Demo email').fill('demo@civic.example');
   await page.getByLabel('Demo PIN').fill('0000');
   await page.locator('#login button').click();

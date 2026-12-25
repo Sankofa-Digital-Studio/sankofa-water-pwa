@@ -685,11 +685,41 @@
             const watch = () => reg.installing?.addEventListener('statechange', check);
             watch();
             reg.addEventListener('updatefound', watch);
-            await Promise.race([
-              navigator.serviceWorker.ready,
-              new Promise((_, reject) => setTimeout(reject, 15000)),
-            ]);
-            if (!(await caches.match('/demo.html'))) throw Error();
+            // A cache entry can exist while the first worker is still installing.
+            // Wait until this tab can actually route a navigation through it.
+            const control = new Promise((resolve) => {
+              if (navigator.serviceWorker.controller) resolve();
+              else navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true });
+            });
+            const pending = setTimeout(() => {
+              el('ready').textContent = 'Still preparing. Stay online until this demo is ready.';
+            }, 10000);
+            async function waitForOffline() {
+              const ready = await navigator.serviceWorker.ready;
+              await control;
+              const worker = ready.active;
+              if (!worker) throw Error();
+              if (worker.state !== 'activated')
+                await new Promise((resolve, reject) => {
+                  worker.addEventListener('statechange', () => {
+                    if (worker.state === 'activated') resolve();
+                    if (worker.state === 'redundant') reject();
+                  });
+                });
+              if (!(await caches.match('/demo.html'))) throw Error();
+            }
+            let limit;
+            try {
+              await Promise.race([
+                waitForOffline(),
+                new Promise((_, reject) => {
+                  limit = setTimeout(reject, 60000);
+                }),
+              ]);
+            } finally {
+              clearTimeout(limit);
+              clearTimeout(pending);
+            }
             el('ready').textContent = 'Ready offline. Reopen this demo on the same device.';
           } catch {
             el('ready').textContent = 'Offline setup incomplete. Reopen online in a supported browser.';
