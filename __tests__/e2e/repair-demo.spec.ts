@@ -45,7 +45,7 @@ test('the training login and offline repair never submit staff requests', async 
 test('invalid email callback stays on the staff form and offers a demo', async ({ page }) => {
   await page.goto('/auth/callback?redirectTo=//example.invalid');
   await expect(page).toHaveURL(/\/auth\/login\?error=link&redirectTo=%2Ffield$/);
-  await expect(page.getByRole('alert')).toContainText('fresh link');
+  await expect(page.locator('p[role=alert]')).toContainText('fresh link');
   await page.getByRole('link', { name: 'Open simulation' }).click();
   await expect(page.locator('#login')).toBeVisible();
 });
