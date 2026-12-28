@@ -1,279 +1,169 @@
 'use client';
 
-import React, { useState, Suspense } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useState, Suspense, type FormEvent } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import {
-  ShieldCheck,
-  Mail,
-  Lock,
-  ArrowRight,
-  CheckCircle2,
-  AlertTriangle,
-  Zap,
-  ArrowLeft,
-  Wrench,
-} from 'lucide-react';
 import { createBrowserClient } from '@/lib/supabase/client';
-import { Button } from '@/components/ui/button';
+import { staffDestination } from '@/lib/utils/staff-destination';
+
+const configured = Boolean(
+  process.env.NEXT_PUBLIC_SUPABASE_URL &&
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY &&
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY !== 'your-anon-key-here',
+);
+const input =
+  'mt-2 block min-h-12 w-full rounded-xl border border-slate-600 bg-slate-950 px-3 text-base';
 
 function LoginForm() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const requested = searchParams?.get('redirectTo') ?? searchParams?.get('redirect') ?? '';
-  const redirectTo = /^\/(field|dossiers|dashboard|map)(\/[a-zA-Z0-9_-]+)*$/.test(requested) ? requested : '/field';
+  const params = useSearchParams();
+  const target = staffDestination(params?.get('redirectTo') ?? params?.get('redirect'));
+  const [magic, setMagic] = useState(false);
+  const [show, setShow] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState(
+    params?.get('error') === 'link'
+      ? 'This link could not be verified. Request a fresh link and open it in the same browser.'
+      : '',
+  );
 
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [isMagicLink, setIsMagicLink] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  const handleEmailPasswordLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-    setError(null);
-    setMessage(null);
-
-    try {
-      const supabase = createBrowserClient();
-      const { data, error: signInError } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-
-      if (signInError) {
-        throw signInError;
-      }
-
-      setMessage('Authentication successful. Redirecting...');
-      router.push(redirectTo);
-    } catch (err: unknown) {
-      if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError('Failed to sign in. Please check your credentials.');
-      }
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleMagicLink = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email) {
-      setError('Please enter your municipal email.');
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy || !configured) return;
+    setError('');
+    setMessage('');
+    const form = new FormData(event.currentTarget);
+    const email = String(form.get('email')).trim();
+    if (!navigator.onLine) {
+      setError('Staff sign-in needs a connection. Reconnect and try again.');
       return;
     }
-    setIsLoading(true);
-    setError(null);
-    setMessage(null);
-
-    try {
-      const supabase = createBrowserClient();
-      const { error: otpError } = await supabase.auth.signInWithOtp({
-        email,
-        options: {
-          emailRedirectTo: `${typeof window !== 'undefined' ? window.location.origin : ''}${redirectTo}`,
-        },
-      });
-
-      if (otpError) {
-        throw otpError;
-      }
-
-      setMessage('Magic link sent to your inbox. Check your municipal email.');
-    } catch (err: unknown) {
-      if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError('Failed to send magic link.');
-      }
-    } finally {
-      setIsLoading(false);
+    if (email.toLowerCase().endsWith('@civic.example')) {
+      setError('Use Open simulation above for the training account.');
+      return;
     }
-  };
-
-  // Demo bypass for local developer testing / automated Playwright runs
-  const handleDemoSignIn = () => {
-    setIsLoading(true);
-    setMessage('Entering demo mode as Field Technician...');
-    setTimeout(() => {
-      router.push(redirectTo);
-    }, 400);
-  };
+    setBusy(true);
+    try {
+      const client = createBrowserClient();
+      if (magic) {
+        const callback = new URL('/auth/callback', window.location.origin);
+        callback.searchParams.set('redirectTo', target);
+        const result = await client.auth.signInWithOtp({
+          email,
+          options: { shouldCreateUser: false, emailRedirectTo: callback.href },
+        });
+        if (result.error) {
+          setError('Could not request a link. Check the address or try again later.');
+        } else {
+          setMessage('If you have a staff account, open the link from your email in this browser.');
+        }
+      } else {
+        const { data, error: signInError } = await client.auth.signInWithPassword({
+          email,
+          password: String(form.get('password')),
+        });
+        if (signInError || !data.session) {
+          setError('Sign-in failed. Check your staff email and password or try an email link.');
+        } else {
+          setMessage('Signed in. Opening your workspace…');
+          window.location.replace(target);
+          return;
+        }
+      }
+    } catch {
+      setError('Staff sign-in is unavailable. Check your connection and retry.');
+    }
+    setBusy(false);
+  }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-center items-center p-4">
-      <div className="w-full max-w-md space-y-6">
-        {/* Brand Header */}
-        <div className="text-center space-y-2">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-xs text-slate-400 hover:text-white transition-colors mb-2"
-          >
-            <ArrowLeft size={14} />
-            <span>Return to Public Wiki</span>
-          </Link>
-
-          <div className="mx-auto w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-600 to-amber-400 flex items-center justify-center text-slate-950 font-black text-xl shadow-lg shadow-amber-500/20">
-            S
-          </div>
-
-          <h1 className="text-2xl font-black text-white tracking-tight">
-            Sankofa Municipal Portal
-          </h1>
-          <p className="text-xs text-slate-400">
-            Internal Operations: Matjhabeng Water Loss Recovery
-          </p>
-        </div>
-
-        {/* Card */}
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6">
-          <div className="flex border-b border-slate-800 pb-3">
-            <button
-              type="button"
-              onClick={() => setIsMagicLink(false)}
-              className={`flex-1 pb-1 text-xs font-semibold text-center border-b-2 transition-colors ${
-                !isMagicLink
-                  ? 'border-amber-500 text-amber-400'
-                  : 'border-transparent text-slate-400 hover:text-slate-300'
-              }`}
-            >
-              Password Sign In
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsMagicLink(true)}
-              className={`flex-1 pb-1 text-xs font-semibold text-center border-b-2 transition-colors ${
-                isMagicLink
-                  ? 'border-amber-500 text-amber-400'
-                  : 'border-transparent text-slate-400 hover:text-slate-300'
-              }`}
-            >
-              Magic Link OTP
-            </button>
-          </div>
-
-          {error && (
-            <div className="p-3 rounded-xl bg-rose-950/60 border border-rose-500/50 text-rose-300 text-xs flex items-center gap-2">
-              <AlertTriangle size={15} className="shrink-0 text-rose-400" />
-              <span>{error}</span>
-            </div>
-          )}
-
-          {message && (
-            <div className="p-3 rounded-xl bg-emerald-950/60 border border-emerald-500/50 text-emerald-300 text-xs flex items-center gap-2">
-              <CheckCircle2 size={15} className="shrink-0 text-emerald-400" />
-              <span>{message}</span>
-            </div>
-          )}
-
-          {!isMagicLink ? (
-            <form onSubmit={handleEmailPasswordLogin} className="space-y-4">
-              <div className="space-y-1">
-                <label className="text-xs font-medium text-slate-300" htmlFor="email">
-                  Municipal Email
-                </label>
-                <div className="relative">
-                  <Mail size={16} className="absolute left-3 top-3 text-slate-400" />
-                  <input
-                    id="email"
-                    type="email" autoComplete="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="technician@matjhabeng.gov.za"
-                    className="w-full pl-9 pr-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-amber-500"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-xs font-medium text-slate-300" htmlFor="password">
-                  Password
-                </label>
-                <div className="relative">
-                  <Lock size={16} className="absolute left-3 top-3 text-slate-400" />
-                  <input
-                    id="password"
-                    type="password" autoComplete="current-password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••••••"
-                    className="w-full pl-9 pr-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-amber-500"
-                  />
-                </div>
-              </div>
-
-              <Button
-                type="submit"
-                variant="primary"
-                size="md"
-                isLoading={isLoading}
-                className="w-full font-bold text-xs"
-              >
-                <span>Sign In to Field Suite</span>
-                <ArrowRight size={14} className="ml-1" />
-              </Button>
-            </form>
-          ) : (
-            <form onSubmit={handleMagicLink} className="space-y-4">
-              <div className="space-y-1">
-                <label className="text-xs font-medium text-slate-300" htmlFor="magic-email">
-                  Municipal Email
-                </label>
-                <div className="relative">
-                  <Mail size={16} className="absolute left-3 top-3 text-slate-400" />
-                  <input
-                    id="magic-email"
-                    type="email" autoComplete="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="official@matjhabeng.gov.za"
-                    className="w-full pl-9 pr-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-amber-500"
-                  />
-                </div>
-              </div>
-
-              <Button
-                type="submit"
-                variant="primary"
-                size="md"
-                isLoading={isLoading}
-                className="w-full font-bold text-xs"
-              >
-                <span>Send Passwordless Magic Link</span>
-                <Mail size={14} className="ml-1" />
-              </Button>
-            </form>
-          )}
-
-          {process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_ALLOW_DEMO === 'true' && (
-          <div className="pt-4 border-t border-slate-800/80 space-y-2">
-            <span className="text-[10px] text-slate-400 uppercase tracking-wider block text-center font-mono">
-              Testing & Evaluation
-            </span>
-            <button
-              type="button"
-              onClick={handleDemoSignIn}
-              className="w-full py-2 px-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 text-xs font-medium text-amber-400 flex items-center justify-center gap-2 transition-colors"
-            >
-              <Wrench size={13} />
-              <span>Continue with Field Technician Demo Access</span>
-            </button>
-          </div>)}
-        </div>
-
-        {/* Security & POPIA notice */}
-        <p className="text-[11px] text-slate-400 text-center leading-relaxed">
-          Authorised personnel only. Sign out before handing over a shared device.
+    <main className="mx-auto grid min-h-dvh w-full max-w-lg content-center gap-5 p-4 sm:p-8">
+      <Link href="/" className="inline-flex min-h-11 items-center font-bold text-cyan-200">
+        ← Civic Verify
+      </Link>
+      <aside className="rounded-2xl border border-teal-700 bg-teal-950 p-5">
+        <h2 className="text-xl font-bold">Trying the demo?</h2>
+        <p className="my-2 text-teal-100">
+          Use the sample login on the next screen. No staff account needed.
         </p>
-      </div>
-    </div>
+        <a
+          className="inline-flex min-h-11 items-center rounded-xl bg-teal-200 px-4 font-bold text-slate-950"
+          href="/demo.html"
+        >
+          Open simulation →
+        </a>
+      </aside>
+      <section className="space-y-4 rounded-2xl border border-slate-700 bg-slate-900 p-5">
+        <h1 className="text-2xl font-bold">Staff sign in</h1>
+        <p className="text-slate-300">Use your assigned municipal account.</p>
+        {error && (
+          <p role="alert" className="text-amber-200">
+            {error}
+          </p>
+        )}
+        {message && (
+          <p role="status" className="text-teal-200">
+            {message}
+          </p>
+        )}
+        {configured ? (
+          <form onSubmit={submit} className="grid gap-4">
+            <label>
+              Staff email
+              <input name="email" type="email" autoComplete="username" required className={input} />
+            </label>
+            {!magic && (
+              <label>
+                Password
+                <input
+                  name="password"
+                  type={show ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  required
+                  className={input}
+                />
+              </label>
+            )}
+            {!magic && (
+              <button
+                type="button"
+                className="min-h-11 text-left text-cyan-200"
+                onClick={() => setShow(!show)}
+              >
+                {show ? 'Hide' : 'Show'} password
+              </button>
+            )}
+            <button
+              disabled={busy}
+              className="min-h-12 rounded-xl bg-cyan-300 px-4 font-bold text-slate-950 disabled:opacity-60"
+            >
+              {busy ? 'Please wait…' : magic ? 'Send sign-in link' : 'Sign in'}
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              className="min-h-11 text-cyan-200"
+              onClick={() => {
+                setMagic(!magic);
+                setShow(false);
+                setMessage('');
+                setError('');
+              }}
+            >
+              {magic ? 'Use a password' : 'Use an email link'}
+            </button>
+          </form>
+        ) : (
+          <p role="status" className="text-amber-200">
+            Staff access is not configured on this deployment. Contact the pilot coordinator or open the
+            simulation above.
+          </p>
+        )}
+      </section>
+      <Link href="/workspace" className="inline-flex min-h-11 items-center text-cyan-200">
+        Explore the workspace without an account
+      </Link>
+    </main>
   );
 }
 
@@ -281,9 +171,12 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-slate-950 flex items-center justify-center text-slate-400 font-mono text-xs">
-          Loading authentication portal...
-        </div>
+        <main className="p-6">
+          Loading staff access…{' '}
+          <a className="underline" href="/demo.html">
+            Open simulation
+          </a>
+        </main>
       }
     >
       <LoginForm />

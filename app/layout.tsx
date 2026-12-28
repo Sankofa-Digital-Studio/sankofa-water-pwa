@@ -19,12 +19,12 @@ export const metadata: Metadata = {
     "monitoring",
     "Sankofa",
   ],
-  authors: [{ name: "Senatla Operations" }],
-  creator: "Senatla Operations",
-  publisher: "Senatla Operations",
+  authors: [{ name: "Sankofa Digital" }],
+  creator: "Sankofa Digital",
+  publisher: "Sankofa Digital",
 
   // PWA / icon metadata
-  manifest: "/manifest.json",
+  
   icons: {
     icon: [
       { url: "/icons/icon-16x16.png", sizes: "16x16", type: "image/png" },
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_ZA",
-    url: process.env["NEXT_PUBLIC_APP_URL"] ?? "https://sankofa-water.vercel.app",
+    url: process.env["NEXT_PUBLIC_APP_URL"] ?? "https://sankofa-water-pwa-omega.vercel.app",
     siteName: "Civic Verify",
     title: "Civic Verify — Matjhabeng Infrastructure Monitoring",
     description:
@@ -96,6 +96,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        <link rel="manifest" href="/manifest.json" crossOrigin="use-credentials" />
         {/* Apple-specific PWA meta */}
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />

@@ -182,11 +182,11 @@ export default function ArchitectureWikiPage() {
             </Link>
 
             <Link
-              href="/dossiers"
+              href="/workspace#dossiers"
               className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 font-semibold text-sm border border-slate-800 transition-colors"
             >
               <FileCheck2 size={18} className="text-purple-400" />
-              <span>Review Stakeholder Dossiers</span>
+              <span>Preview the dossier workflow</span>
             </Link>
           </div>
         </div>
@@ -440,10 +440,10 @@ export default function ArchitectureWikiPage() {
             Open GIS Command Center
           </Link>
           <Link
-            href="/field"
+            href="/workspace#field"
             className="px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm transition-colors"
           >
-            Technician Field PWA
+            Preview the field workspace
           </Link>
         </div>
       </section>

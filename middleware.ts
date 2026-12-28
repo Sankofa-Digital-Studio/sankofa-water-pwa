@@ -1,3 +1,4 @@
+import { staffDestination } from '@/lib/utils/staff-destination';
 import { type NextRequest, NextResponse } from "next/server";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 
@@ -16,6 +17,9 @@ const AUTH_ROUTES = ["/auth/login", "/signup", "/forgot-password"] as const;
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  if (['/demo.html', '/manifest.json', '/offline', '/auth/callback'].includes(pathname)) {
+    return NextResponse.next();
+  }
   const demo = process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_ALLOW_DEMO === 'true';
   const protectedRoute = PROTECTED_PREFIXES.some(prefix => pathname === prefix || pathname.startsWith(prefix + '/'));
   const login = () => {
@@ -82,8 +86,12 @@ export async function middleware(request: NextRequest) {
   // 1. Authenticated users visiting auth routes → redirect to dashboard
   if (user && AUTH_ROUTES.some((route) => pathname.startsWith(route))) {
     const url = request.nextUrl.clone();
-    url.pathname = "/dashboard";
-    return NextResponse.redirect(url);
+    const destination = request.nextUrl.searchParams.get('redirectTo');
+    url.pathname = staffDestination(destination);
+    url.search = '';
+    const redirect = NextResponse.redirect(url);
+    for (const cookie of supabaseResponse.cookies.getAll()) redirect.cookies.set(cookie);
+    return redirect;
   }
 
   // 2. Unauthenticated users visiting protected routes → redirect to login
