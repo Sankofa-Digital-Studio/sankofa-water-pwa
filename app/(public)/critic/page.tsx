@@ -133,10 +133,10 @@ export default function CriticLoopPage() {
             Verify in GIS Simulator
           </Link>
           <Link
-            href="/dossiers"
+            href="/workspace#dossiers"
             className="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs transition-colors"
           >
-            Verify LOI Authorization
+            Preview the dossier workflow
           </Link>
         </div>
       </div>

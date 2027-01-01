@@ -44,19 +44,19 @@ export default async function ProtectedLayout({
                 className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white px-2.5 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700 transition-colors"
               >
                 <ArrowLeft size={14} />
-                <span>Public GIS</span>
+                <span>Public demo map</span>
               </Link>
 
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-amber-500 flex items-center justify-center text-slate-950 font-black shadow">
-                  S
+                <div className="w-8 h-8 rounded-lg bg-cyan-300 flex items-center justify-center text-slate-950 font-black shadow">
+                  CV
                 </div>
                 <div className="hidden sm:flex flex-col">
                   <span className="font-extrabold text-sm text-white">
-                    Sankofa Ops Field Suite
+                    Civic Verify
                   </span>
                   <span className="text-[10px] font-mono text-emerald-400 uppercase tracking-wider">
-                    Cryptographic Attestation
+                    Staff workspace
                   </span>
                 </div>
               </div>
@@ -69,7 +69,7 @@ export default async function ProtectedLayout({
                 className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-slate-200 hover:text-white hover:bg-slate-800 border border-transparent hover:border-slate-700 transition-colors"
               >
                 <Wrench size={14} className="text-amber-400" />
-                <span>Field PWA</span>
+                <span>Field workspace</span>
               </Link>
 
               <Link
